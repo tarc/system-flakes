@@ -2,7 +2,7 @@
   "repo": "cachix/factorseal",
   "fork": "tarc/factorseal",
   "checkout": "/home/tarci/projects/factorseal",
-  "base": "749b2c1",
+  "base": "543d6e5",
   "original": {
     "branch": "feature/wsl2-interop-broker",
     "number": 40
@@ -13,9 +13,9 @@
       "lane": "umbrella",
       "number": 40,
       "branch": "feature/wsl2-interop-broker",
-      "on": "749b2c1",
+      "on": "543d6e5",
       "title": "Run Desktop on Windows with a WSL2 bridge, and check it from WSL2",
-      "note": "The original branch, kept as the reference and index. On 22 Oct a merge of main (749b2c1) took the rebased series' tree, so it stays byte-identical to the stack plus the spikes draft. Review happens in the stacked PRs."
+      "note": "The index. Since 14 Nov its branch is #47's branch (the same commits as the stacked PRs, in order) plus one merge commit that adds the spikes (#49). Review happens in the stacked PRs."
     },
     {
       "key": "1",
@@ -33,9 +33,9 @@
       "order": 2,
       "number": 42,
       "branch": "stack/2-windows-fixes",
-      "on": "749b2c1",
+      "on": "543d6e5",
       "title": "Windows fixes: unseal without admin, parser spawn, pipe buffer, console window, tray",
-      "note": "No WSL. hardwareseal 0.1.2, the parser spawn and 512-byte pipe buffer fixes split out of the broker's first live run, connection-failure events, icon, no console window, tray click, and build-windows.sh."
+      "note": "No WSL. hardwareseal 0.1.2, the parser spawn and 512-byte pipe buffer fixes, connection-failure events, icon, no console window, tray click, and build-windows.sh. Rebased on 543d6e5 (20 Nov) without conflicts."
     },
     {
       "key": "3",
@@ -45,7 +45,7 @@
       "branch": "stack/3-wsl2-broker",
       "on": "stack/2-windows-fixes",
       "title": "Add an experimental WSL2 interop broker for the vault's named pipe",
-      "note": "Protocol v19 (WSL origin hint): main took 17 (Desktop revamp) and 18 (launch chain). Grants for relayed requests capped at five minutes. Approved through the CLI or #44's popup."
+      "note": "Protocol v19 (WSL origin hint); main is still at v18. Grants for relayed requests capped at five minutes. Approved through the CLI or #44's popup."
     },
     {
       "key": "4",
@@ -55,56 +55,35 @@
       "branch": "stack/4-approval-popup",
       "on": "stack/3-wsl2-broker",
       "title": "Show the permission approval popup on every platform, with checks driven from WSL2",
-      "note": "Largest PR. Popup port (now on main's permission watcher), input guard, taskbar flash, stays open on seal, plus the check harness. Also: a request asked again changes the permission revision, so main's popup shows it again (found by the seal check)."
-    },
-    {
-      "key": "5",
-      "lane": "stack",
-      "order": 5,
-      "number": 45,
-      "branch": "stack/5-secretspec-approvals",
-      "on": "stack/4-approval-popup",
-      "title": "Check one-time SecretSpec writes from WSL2",
-      "note": "Its SecretSpec changes are in main since 21 Oct (cherry-picked 5523e8a..d078679, adapted in 749b2c1, protocol v18). What remains is check.sh write-once, which needs #44's harness."
+      "note": "Largest PR. Popup port (on main's permission watcher), input guard, taskbar flash, stays open on seal, the check harness, and since 14 Nov the write-once check folded in from #45. New commit: the checks find popups by main's new titles (\"Secret access · FactorSeal\")."
     },
     {
       "key": "6",
       "lane": "stack",
-      "order": 6,
+      "order": 5,
       "number": 46,
       "branch": "stack/6-accessibility",
-      "on": "stack/5-secretspec-approvals",
+      "on": "stack/4-approval-popup",
       "title": "Expose the approval popup and main window to screen readers and UI Automation",
-      "note": "Split out of the popup PR because the popup's accessible text names the SecretSpec prompts."
+      "note": "Popup and main-window accessibility. Re-done on 14 Nov on main's plain wording (#78) and rewritten Devices page (#76), whose pairing choices are now exposed as buttons."
     },
     {
       "key": "7",
       "lane": "stack",
-      "order": 7,
+      "order": 6,
       "number": 47,
       "branch": "stack/7-browser-windows",
       "on": "stack/6-accessibility",
       "title": "Bring the browser prompt forward on Windows, and check the extension in Edge and Chrome from WSL2",
-      "note": "browser-check.sh covers acceptance items 2-8, 12 and 13; adapted on 22 Oct to main's extension UX (field button, save question)."
-    },
-    {
-      "key": "8",
-      "lane": "optional",
-      "order": 8,
-      "number": 48,
-      "branch": "stack/8-agent-tooling",
-      "on": "stack/7-browser-windows",
-      "draft": true,
-      "title": "Notes and a Claude Code skill for the Windows Desktop checks",
-      "note": "Optional, draft. AGENTS.md, CLAUDE.md and a devenv-generated skill that documents the check scripts, so it sits on top of the stack. Nothing depends on it."
+      "note": "browser-check.sh covers acceptance items 2-8, 12 and 13. Since 14 Nov it also holds the agent notes and skill folded in from #48."
     },
     {
       "key": "spikes",
       "lane": "optional",
-      "order": 9,
+      "order": 7,
       "number": 49,
       "branch": "stack/spikes-wsl2-transport",
-      "on": "749b2c1",
+      "on": "543d6e5",
       "draft": true,
       "title": "Record the WSL2 transport spikes",
       "note": "Optional, draft, independent of everything else. Three standalone crates outside the workspace: Hyper-V sockets, mirrored loopback with a token, interop."
@@ -113,146 +92,148 @@
   "checks": {
     "2": [
       {
+        "name": "Rebase onto 543d6e5",
+        "result": "pass",
+        "detail": "no conflicts, identical commits (range-diff); main brought only web/ (#83, #84); fmt + cargo check --workspace --all-features on the top pass",
+        "at": "2026-11-20T17:12:03+00:00"
+      },
+      {
         "name": "Linux CI steps",
         "result": "pass",
-        "detail": "fmt, clippy, tests 759 passed, conformance, features, shellcheck",
-        "at": "2026-10-22T23:00:00+00:00"
+        "detail": "fmt, extension, clippy, tests 795 passed, conformance, features, mobile-core, shellcheck; libsecret_store_seal_lookup flaky here, on main too (13/20 each) — carried over: the 20 Nov rebase onto 543d6e5 changed only web/ (same commits, tree diff = main's diff, verified per layer)",
+        "at": "2026-11-14T19:00:00+00:00"
       },
       {
         "name": "Windows clippy + Desktop tests",
         "result": "pass",
-        "detail": "168 Desktop tests passed",
-        "at": "2026-10-22T23:00:00+00:00"
-      },
-      {
-        "name": "Windows live",
-        "result": "pass",
-        "detail": "tray click hides/shows (on #47 build)",
-        "at": "2026-10-22T23:00:00+00:00"
+        "detail": "150 Desktop tests passed — carried over: the 20 Nov rebase onto 543d6e5 changed only web/ (same commits, tree diff = main's diff, verified per layer)",
+        "at": "2026-11-14T19:00:00+00:00"
       }
     ],
     "3": [
       {
+        "name": "Rebase onto 543d6e5",
+        "result": "pass",
+        "detail": "no conflicts, identical commits (range-diff); main brought only web/ (#83, #84); fmt + cargo check --workspace --all-features on the top pass",
+        "at": "2026-11-20T17:12:03+00:00"
+      },
+      {
         "name": "Linux CI steps",
         "result": "pass",
-        "detail": "fmt, clippy, tests 760 passed, conformance, features, shellcheck",
-        "at": "2026-10-22T23:00:00+00:00"
+        "detail": "fmt, extension, clippy, tests 797 passed, conformance, features, mobile-core, shellcheck; libsecret_store_seal_lookup flaky here, on main too (13/20 each) — carried over: the 20 Nov rebase onto 543d6e5 changed only web/ (same commits, tree diff = main's diff, verified per layer)",
+        "at": "2026-11-14T19:00:00+00:00"
       },
       {
         "name": "Windows clippy + Desktop tests",
         "result": "pass",
-        "detail": "168 Desktop tests passed",
-        "at": "2026-10-22T23:00:00+00:00"
+        "detail": "150 Desktop tests passed — carried over: the 20 Nov rebase onto 543d6e5 changed only web/ (same commits, tree diff = main's diff, verified per layer)",
+        "at": "2026-11-14T19:00:00+00:00"
       },
       {
         "name": "Windows live",
         "result": "pass",
-        "detail": "via #44's popup checks (300 s cap)",
-        "at": "2026-10-22T23:00:00+00:00"
+        "detail": "via #44's popup checks (300 s cap) — carried over: the 20 Nov rebase onto 543d6e5 changed only web/ (same commits, tree diff = main's diff, verified per layer)",
+        "at": "2026-11-14T19:00:00+00:00"
       }
     ],
     "4": [
       {
+        "name": "Rebase onto 543d6e5",
+        "result": "pass",
+        "detail": "no conflicts, identical commits (range-diff); main brought only web/ (#83, #84); fmt + cargo check --workspace --all-features on the top pass",
+        "at": "2026-11-20T17:12:03+00:00"
+      },
+      {
         "name": "Linux CI steps",
         "result": "pass",
-        "detail": "fmt, clippy, tests 764 passed, conformance, features, shellcheck",
-        "at": "2026-10-22T23:00:00+00:00"
+        "detail": "fmt, extension, clippy, tests 801 passed, conformance, features, mobile-core, shellcheck; libsecret_store_seal_lookup flaky here, on main too (13/20 each) — carried over: the 20 Nov rebase onto 543d6e5 changed only web/ (same commits, tree diff = main's diff, verified per layer)",
+        "at": "2026-11-14T19:00:00+00:00"
       },
       {
         "name": "Windows clippy + Desktop tests",
         "result": "pass",
-        "detail": "186 Desktop tests passed",
-        "at": "2026-10-22T23:00:00+00:00"
+        "detail": "168 Desktop tests passed — carried over: the 20 Nov rebase onto 543d6e5 changed only web/ (same commits, tree diff = main's diff, verified per layer)",
+        "at": "2026-11-14T19:00:00+00:00"
       },
       {
         "name": "Windows live",
         "result": "pass",
-        "detail": "grant, seal+deny, seal+grant, steal/flash",
-        "at": "2026-10-22T23:00:00+00:00"
-      }
-    ],
-    "5": [
-      {
-        "name": "Linux CI steps",
-        "result": "pass",
-        "detail": "fmt, clippy, tests 764 passed, conformance, features, shellcheck",
-        "at": "2026-10-22T23:00:00+00:00"
-      },
-      {
-        "name": "Windows live",
-        "result": "pass",
-        "detail": "write-once via popup and CLI",
-        "at": "2026-10-22T23:00:00+00:00"
+        "detail": "grant, deny, seal+deny, seal+grant, steal/flash, write-once popup+CLI — carried over: the 20 Nov rebase onto 543d6e5 changed only web/ (same commits, tree diff = main's diff, verified per layer)",
+        "at": "2026-11-14T19:00:00+00:00"
       }
     ],
     "6": [
       {
+        "name": "Rebase onto 543d6e5",
+        "result": "pass",
+        "detail": "no conflicts, identical commits (range-diff); main brought only web/ (#83, #84); fmt + cargo check --workspace --all-features on the top pass",
+        "at": "2026-11-20T17:12:03+00:00"
+      },
+      {
         "name": "Linux CI steps",
         "result": "pass",
-        "detail": "fmt, clippy, tests 765 passed, conformance, features, shellcheck",
-        "at": "2026-10-22T23:00:00+00:00"
+        "detail": "fmt, extension, clippy, tests 802 passed, conformance, features, mobile-core, shellcheck; libsecret_store_seal_lookup flaky here, on main too (13/20 each) — carried over: the 20 Nov rebase onto 543d6e5 changed only web/ (same commits, tree diff = main's diff, verified per layer)",
+        "at": "2026-11-14T19:00:00+00:00"
       },
       {
         "name": "Windows clippy + Desktop tests",
         "result": "pass",
-        "detail": "187 Desktop tests passed",
-        "at": "2026-10-22T23:00:00+00:00"
+        "detail": "169 Desktop tests passed — carried over: the 20 Nov rebase onto 543d6e5 changed only web/ (same commits, tree diff = main's diff, verified per layer)",
+        "at": "2026-11-14T19:00:00+00:00"
       },
       {
         "name": "Windows live",
         "result": "pass",
-        "detail": "UIA: popup + main window; write-once via UIA",
-        "at": "2026-10-22T23:00:00+00:00"
+        "detail": "UIA: popup, main window, Devices pages — carried over: the 20 Nov rebase onto 543d6e5 changed only web/ (same commits, tree diff = main's diff, verified per layer)",
+        "at": "2026-11-14T19:00:00+00:00"
       }
     ],
     "7": [
       {
+        "name": "Rebase onto 543d6e5",
+        "result": "pass",
+        "detail": "no conflicts, identical commits (range-diff); main brought only web/ (#83, #84); fmt + cargo check --workspace --all-features on the top pass",
+        "at": "2026-11-20T17:12:03+00:00"
+      },
+      {
         "name": "Linux CI steps",
         "result": "pass",
-        "detail": "fmt, clippy, tests 765 passed, conformance, features, shellcheck",
-        "at": "2026-10-22T23:00:00+00:00"
+        "detail": "fmt, extension, clippy, tests 802 passed, conformance, features, mobile-core, shellcheck; libsecret_store_seal_lookup flaky here, on main too (13/20 each) — carried over: the 20 Nov rebase onto 543d6e5 changed only web/ (same commits, tree diff = main's diff, verified per layer)",
+        "at": "2026-11-14T19:00:00+00:00"
       },
       {
         "name": "Windows clippy + Desktop tests",
         "result": "pass",
-        "detail": "187 Desktop tests passed",
-        "at": "2026-10-22T23:00:00+00:00"
+        "detail": "169 Desktop tests passed — carried over: the 20 Nov rebase onto 543d6e5 changed only web/ (same commits, tree diff = main's diff, verified per layer)",
+        "at": "2026-11-14T19:00:00+00:00"
       },
       {
         "name": "Windows live",
         "result": "pass",
-        "detail": "Chrome 112/112, both 17/17, Edge 112/112 (later run: 1 intermittent)",
-        "at": "2026-10-22T23:00:00+00:00"
-      }
-    ],
-    "8": [
-      {
-        "name": "Linux CI steps",
-        "result": "pass",
-        "detail": "fmt, clippy, tests 765 passed, conformance, features, shellcheck",
-        "at": "2026-10-22T23:00:00+00:00"
-      },
-      {
-        "name": "Windows clippy + Desktop tests",
-        "result": "pass",
-        "detail": "187 Desktop tests passed",
-        "at": "2026-10-22T23:00:00+00:00"
+        "detail": "Edge 113/113, Chrome 113/113, both 18/18 — carried over: the 20 Nov rebase onto 543d6e5 changed only web/ (same commits, tree diff = main's diff, verified per layer)",
+        "at": "2026-11-14T19:00:00+00:00"
       }
     ],
     "spikes": [
       {
+        "name": "Rebase onto 543d6e5",
+        "result": "pass",
+        "detail": "no conflicts, identical commits (range-diff); main brought only web/ (#83, #84); fmt + cargo check --workspace --all-features on the top pass",
+        "at": "2026-11-20T17:12:03+00:00"
+      },
+      {
         "name": "Linux CI steps",
         "result": "pass",
-        "detail": "fmt, clippy, tests 755 passed, conformance, features, shellcheck",
-        "at": "2026-10-22T23:00:00+00:00"
+        "detail": "fmt, extension, clippy, tests 792 passed, conformance, features, mobile-core, shellcheck; libsecret_store_seal_lookup flaky here, on main too (13/20 each) — carried over: the 20 Nov rebase onto 543d6e5 changed only web/ (same commits, tree diff = main's diff, verified per layer)",
+        "at": "2026-11-14T19:00:00+00:00"
       }
     ],
     "umbrella": [
       {
         "name": "stack + spikes == this branch",
         "result": "pass",
-        "detail": "merge of main 749b2c1, tree 91d949e, pushed",
-        "at": "2026-10-22T23:00:00+00:00"
+        "detail": "stack/7 + merge of spikes (b491670), tree equal, pushed",
+        "at": "2026-11-20T17:12:03+00:00"
       }
     ]
   }
