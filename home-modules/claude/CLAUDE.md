@@ -51,3 +51,14 @@ On this machine (WSL2), the whole Linux filesystem lives in one virtual disk on 
 ## Verify before asserting
 
 - Before stating that something can't work, is missing, has no owner, or behaves a certain way ("it aborts", "it retries", "it caches"), run the one command that would disprove it — above all when the claim is load-bearing or about to be posted publicly. Plausible reasoning has repeatedly produced confident, wrong conclusions. A normalisation ("A tracks B") is a claim too: check it against like-for-like data.
+
+<!-- BOOSTGRAPH_START -->
+## BoostGraph
+
+In repositories indexed by BoostGraph (a `.boostgraph/` directory exists at the repo root), reach for it BEFORE grep/find or reading files when you need to understand or locate code:
+
+- **MCP tool** (when available): `boostgraph_explore` answers most code questions in one call — the relevant symbols' verbatim source plus the call paths between them, including dynamic-dispatch hops grep can't follow. Name a file or symbol in the query to read its current line-numbered source. If it's listed but deferred, load it by name via tool search.
+- **Shell** (always works): `boost graph explore "<symbol names or question>"` prints the same output.
+
+If there is no `.boostgraph/` directory, skip BoostGraph entirely — indexing is the user's decision.
+<!-- BOOSTGRAPH_END -->
