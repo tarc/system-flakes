@@ -52,16 +52,16 @@ nix-collect-garbage --delete-old 2>&1 | tail -n 10
 
 <!-- BEGIN mdsh -->
 ```text
-deleting '/nix/store/dl0999vzig90cv7n5v9xjcsyzxickj6j-notify-8.2.0'
-deleting '/nix/store/8wqfkrkl0hmf08l3px15r7lps4nkddih-python3.14-charset-normalizer-3.5.1'
+deleting '/nix/store/7d2zbg294ww7l27nwh0gixd7kwjp3l4n-flume-0.12.0'
+deleting '/nix/store/pma1hiv773xsr5kn0n5jg017kmzy2li0-age-0.12.1'
 deleting '/nix/store/nx7bncf095avdxaqwdin6qgb5d61qkq0-setuptools-rust-hook.sh.drv'
 deleting '/nix/store/c2q3c32db38c3fpyynv4y9mnybaj5nj0-unicode-script-0.5.8'
 deleting '/nix/store/d3p6hkbfvd9ylk3gd7lhp0pvdngz6vh4-wayland-cursor-0.31.14'
 deleting '/nix/store/papxwgajjqb60yf5k036j0bgjxp1zdsf-shuttle-0.8.1'
 deleting '/nix/store/rhgz9j8szbpknzzjd87nsjxbfrahq5zx-object-0.37.3'
 deleting unused links...
-note: hard linking is currently saving 8.8 GiB
-9617 store paths deleted, 12.5 GiB freed
+note: hard linking is currently saving 9.0 GiB
+3895 store paths deleted, 10.3 GiB freed
 ```
 <!-- END mdsh -->
 
@@ -71,16 +71,16 @@ sudo nix-collect-garbage --delete-old 2>&1 | tail -n 10
 
 <!-- BEGIN mdsh -->
 ```text
-removing old generations of profile /nix/var/nix/profiles/system
-removing profile version 596
-removing old generations of profile /nix/var/nix/profiles/per-user/root/channels
-removing old generations of profile /nix/var/nix/profiles/per-user/root/channels
-finding garbage collector roots...
-removing stale link from "/nix/var/nix/gcroots/auto/dk7ass5wzsn3m8nc3a46zniv9rxwlnlp" to "/nix/var/nix/profiles/system-596-link"
-deleting garbage...
+deleting '/nix/store/m4qz990gszsph7mv06swg2ri0sy3qznh-issue.drv'
+deleting '/nix/store/6r798crv9flxaz0k4840sq65fng73pgh-options.json.drv'
+deleting '/nix/store/1k22kw2azlw0yl5m764lnfzkc8vvi2qy-devenv-2.4.0.drv'
+deleting '/nix/store/jyh0i266bj6p6frapwdcmgslj8q4pzdb-etc-nix-registry.json.drv'
+deleting '/nix/store/bfc6aaykwirik4vm7gawghv0d0v7qvr6-source'
+deleting '/nix/store/i6zmfhgkvswizyf4mbh1kpyy58lxxf9y-redirects.json'
+deleting '/nix/store/7804cmm3mv763bphl8g1p3wg21f9f0j8-source.drv'
 deleting unused links...
-note: hard linking is currently saving 8.8 GiB
-0 store paths deleted, 0.0 KiB freed
+note: hard linking is currently saving 8.7 GiB
+123 store paths deleted, 1.6 GiB freed
 ```
 <!-- END mdsh -->
 
