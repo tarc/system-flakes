@@ -86,11 +86,11 @@
         "nixpkgs": "nixpkgs"
       },
       "locked": {
-        "lastModified": 1795194510,
-        "narHash": "sha256-PaTSQn3vd700DWc7Vm5koDFewcuXchwlAAIUykK1XgQ=",
+        "lastModified": 1795275283,
+        "narHash": "sha256-QDkxbOhwFCCXgu43THG8TkMio2MKWf1lnf3FvOZy3io=",
         "ref": "feature/wsl2-keyring",
-        "rev": "92a776cbcacf4a51132c879b7b0192d66a7f9f8b",
-        "revCount": 546,
+        "rev": "a2b7452a9f799748e179bd0e45980bf2caa20782",
+        "revCount": 547,
         "type": "git",
         "url": "file:///home/tarci/projects/factorseal"
       },
