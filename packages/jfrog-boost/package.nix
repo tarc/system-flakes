@@ -9,7 +9,7 @@
 }:
 let
   pname = "jfrog-boost";
-  version = "0.17.5";
+  version = "0.17.10";
   system = stdenv.hostPlatform.system;
   systemSplit = lib.strings.splitString "-" system;
   arch = builtins.head systemSplit;
@@ -27,7 +27,7 @@ stdenv.mkDerivation (finalAttrs: {
 
   src = fetchurl {
     url = "https://github.com/jfrog/boost/releases/download/v${version}/boost-${os}-${arch'}.tar.gz";
-    hash = "sha256-mnh3DFkQaPqPchpMQlykbcsC8ToBaoy6loEO/6eSH4I=";
+    hash = "sha256-RqV/g5Kxz88/KgQ8Z766tLOMbc6S/ULQPHjVpG/xhKg=";
   };
 
   sourceRoot = ".";
