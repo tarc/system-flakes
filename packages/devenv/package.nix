@@ -56,7 +56,7 @@ rustPlatform.buildRustPackage {
     hash = "sha256-8gV3NznanVOWAw7ylL9gqiwJ3MwahvePOxr9GKL8x3g=";
   };
 
-  cargoHash = "sha256-GZ8WB6x3MT9V7LpPXLuR8911kYtfBVdynXA3Yb02D2o=";
+  cargoHash = "sha256-obiYALi9iuXqYQVbVedaoxLlYsUhG6PZmSjXLRTsXOo=";
 
   # Link libghostty-vt dynamically: statically linking its Zig-built archive
   # fails with GCC 16 (`ld.bfd: .eh_frame_hdr refers to overlapping FDEs`).
