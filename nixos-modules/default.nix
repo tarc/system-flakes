@@ -50,6 +50,12 @@
         "hydra.iohk.io:f/Ea+s+dFdN+3Y/G+FDgSq+a5NEWhJGzdjvKNGv0/EQ="
       ];
       auto-optimise-store = false;
+      # Cap build parallelism: the defaults (max-jobs = 20, cores = 0 on
+      # 20 CPUs) let local builds of devenv's nix run hundreds of compilers
+      # at ~0.8 GB each, which exhausted this 15 GB machine on 2026-11-28.
+      # At most max-jobs * cores (16) compiler processes now run at once.
+      max-jobs = 4;
+      cores = 4;
     };
 
     optimise = {
