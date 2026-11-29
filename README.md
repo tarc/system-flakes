@@ -52,16 +52,16 @@ nix-collect-garbage --delete-old 2>&1 | tail -n 10
 
 <!-- BEGIN mdsh -->
 ```text
+deleting '/nix/store/lmijczdx5z14ffk7ah7kl7qv95x7p9gl-harfbuzz'
+deleting '/nix/store/c2q3c32db38c3fpyynv4y9mnybaj5nj0-unicode-script-0.5.8'
 deleting '/nix/store/d3p6hkbfvd9ylk3gd7lhp0pvdngz6vh4-wayland-cursor-0.31.14'
 deleting '/nix/store/papxwgajjqb60yf5k036j0bgjxp1zdsf-shuttle-0.8.1'
-deleting '/nix/store/0wl776d8pnxlwd3w4nw9rybj99pgcy1l-ryu-1.0.23'
-deleting '/nix/store/wzkfwkkqm3i68xls89rb3i87848mch1f-crate-xmlwriter-0.1.0.tar.gz'
 deleting '/nix/store/rhgz9j8szbpknzzjd87nsjxbfrahq5zx-object-0.37.3'
 deleting '/nix/store/c1ydjl6g0r7b675y44ksxy3cjr48g7g6-python3.14-platformdirs-4.11.3'
 deleting '/nix/store/ym81ma4pixl0kjn4msp9691djr7x63py-diffutils-3.12'
 deleting unused links...
-note: hard linking is currently saving 9.4 GiB
-4225 store paths deleted, 16.5 GiB freed
+note: hard linking is currently saving 12.1 GiB
+2614 store paths deleted, 10.9 GiB freed
 ```
 <!-- END mdsh -->
 
@@ -71,16 +71,16 @@ sudo nix-collect-garbage --delete-old 2>&1 | tail -n 10
 
 <!-- BEGIN mdsh -->
 ```text
-deleting '/nix/store/xs6i9a5w079gvi789hnx9zy2w9rkrw1n-source'
-deleting '/nix/store/jbnp3lxkhlqwlwa9w9kjv6q98ppigwwn-source'
-deleting '/nix/store/6nikw1432gs6i6prx0qcbl5b5nhkg69j-issue.drv'
-deleting '/nix/store/ihlxfh1swmxvhbbx0ps4b81n76ldbwam-home-manager-files.drv'
-deleting '/nix/store/bmh3828sdqd3967l30d1bzfiadnmcnbr-hm_.configzsh.zshrc.drv'
-deleting '/nix/store/81aq9g3c2jc7pp62dihxab0cd5anb9c2-hm_.configzsh.zshrc.drv'
-deleting '/nix/store/rgypj3zrvq8yczwl6rqsscc3yvlmkd34-claude-agent-acp-0.107.0.drv'
+deleting '/nix/store/sp83dnj5b34rmhdvsnjalzd3fs6qmvrh-prologue.sh.drv'
+deleting '/nix/store/03s2q0fwzdb72b63h5la386y9f3qyg7z-gridtables-0.1.1.0.tar.gz.drv'
+deleting '/nix/store/xfmnpvhyqnkyj8cnlmaan88l4n129ccz-dry-activate.drv'
+deleting '/nix/store/anzqfbwvrd7w846j0alkrp2jvvxmp6l9-source.drv'
+deleting '/nix/store/avvrvqqlnzf2w91pfzgsfvqycdy1zvvy-unit-script-nix-gc-start.drv'
+deleting '/nix/store/vc5v9bmpk4m9q3pvir2zwq528vm3xbl3-skylighting-format-typst-0.1.tar.gz.drv'
+deleting '/nix/store/lgf23b7l73s4snw81i52ax4115k6hccy-source.drv'
 deleting unused links...
-note: hard linking is currently saving 8.8 GiB
-97 store paths deleted, 63.0 MiB freed
+note: hard linking is currently saving 10.7 GiB
+437 store paths deleted, 1.8 GiB freed
 ```
 <!-- END mdsh -->
 
