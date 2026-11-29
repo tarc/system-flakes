@@ -52,16 +52,16 @@ nix-collect-garbage --delete-old 2>&1 | tail -n 10
 
 <!-- BEGIN mdsh -->
 ```text
-deleting '/nix/store/8wqfkrkl0hmf08l3px15r7lps4nkddih-python3.14-charset-normalizer-3.5.1'
-deleting '/nix/store/nx7bncf095avdxaqwdin6qgb5d61qkq0-setuptools-rust-hook.sh.drv'
-deleting '/nix/store/c2q3c32db38c3fpyynv4y9mnybaj5nj0-unicode-script-0.5.8'
 deleting '/nix/store/d3p6hkbfvd9ylk3gd7lhp0pvdngz6vh4-wayland-cursor-0.31.14'
 deleting '/nix/store/papxwgajjqb60yf5k036j0bgjxp1zdsf-shuttle-0.8.1'
+deleting '/nix/store/0wl776d8pnxlwd3w4nw9rybj99pgcy1l-ryu-1.0.23'
+deleting '/nix/store/wzkfwkkqm3i68xls89rb3i87848mch1f-crate-xmlwriter-0.1.0.tar.gz'
 deleting '/nix/store/rhgz9j8szbpknzzjd87nsjxbfrahq5zx-object-0.37.3'
-deleting '/nix/store/iblc0kd0j0jk9r1h2vjyblxvnwirj613-qnp5cxqndgsx752gi8j4iwwpw67qw2h7-source'
+deleting '/nix/store/c1ydjl6g0r7b675y44ksxy3cjr48g7g6-python3.14-platformdirs-4.11.3'
+deleting '/nix/store/ym81ma4pixl0kjn4msp9691djr7x63py-diffutils-3.12'
 deleting unused links...
-note: hard linking is currently saving 8.5 GiB
-2391 store paths deleted, 8.9 GiB freed
+note: hard linking is currently saving 9.4 GiB
+4225 store paths deleted, 16.5 GiB freed
 ```
 <!-- END mdsh -->
 
@@ -71,16 +71,16 @@ sudo nix-collect-garbage --delete-old 2>&1 | tail -n 10
 
 <!-- BEGIN mdsh -->
 ```text
-deleting '/nix/store/1b8ikgc7fcpj834j755w3d8lqypi7w04-home-manager-path'
-deleting '/nix/store/i73f01x6gm7n0z9myf4ln3r8xchmpmm3-hm-putter.json'
-deleting '/nix/store/lkqcyvp7fscvc213gaf5kfmli56r5pvj-home-manager-files'
-deleting '/nix/store/fvss6za7ilwsrz99rjahpc2wqvyh5n18-hm-putter.json.drv'
-deleting '/nix/store/6i2mvrp3nsj4s372bwd3mzr2xy6j07nw-home-manager-files.drv'
-deleting '/nix/store/vrif2s37mcd75d30vric9k99gdi5hg8m-hm_.configzsh.zshrc'
-deleting '/nix/store/2dskpq4jskxd9kx9h09djnmyx0s6h5sr-hm_.configzsh.zshrc.drv'
+deleting '/nix/store/xs6i9a5w079gvi789hnx9zy2w9rkrw1n-source'
+deleting '/nix/store/jbnp3lxkhlqwlwa9w9kjv6q98ppigwwn-source'
+deleting '/nix/store/6nikw1432gs6i6prx0qcbl5b5nhkg69j-issue.drv'
+deleting '/nix/store/ihlxfh1swmxvhbbx0ps4b81n76ldbwam-home-manager-files.drv'
+deleting '/nix/store/bmh3828sdqd3967l30d1bzfiadnmcnbr-hm_.configzsh.zshrc.drv'
+deleting '/nix/store/81aq9g3c2jc7pp62dihxab0cd5anb9c2-hm_.configzsh.zshrc.drv'
+deleting '/nix/store/rgypj3zrvq8yczwl6rqsscc3yvlmkd34-claude-agent-acp-0.107.0.drv'
 deleting unused links...
-note: hard linking is currently saving 8.5 GiB
-20 store paths deleted, 3.6 MiB freed
+note: hard linking is currently saving 8.8 GiB
+97 store paths deleted, 63.0 MiB freed
 ```
 <!-- END mdsh -->
 
