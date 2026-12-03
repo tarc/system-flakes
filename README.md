@@ -52,7 +52,7 @@ nix-collect-garbage --delete-old 2>&1 | tail -n 10
 
 <!-- BEGIN mdsh -->
 ```text
-deleting '/nix/store/lmijczdx5z14ffk7ah7kl7qv95x7p9gl-harfbuzz'
+deleting '/nix/store/v8rvs8a53pimhkhr4x6k8mqdnr2l171r-patchelf-0.15.2'
 deleting '/nix/store/c2q3c32db38c3fpyynv4y9mnybaj5nj0-unicode-script-0.5.8'
 deleting '/nix/store/d3p6hkbfvd9ylk3gd7lhp0pvdngz6vh4-wayland-cursor-0.31.14'
 deleting '/nix/store/papxwgajjqb60yf5k036j0bgjxp1zdsf-shuttle-0.8.1'
@@ -60,8 +60,8 @@ deleting '/nix/store/rhgz9j8szbpknzzjd87nsjxbfrahq5zx-object-0.37.3'
 deleting '/nix/store/c1ydjl6g0r7b675y44ksxy3cjr48g7g6-python3.14-platformdirs-4.11.3'
 deleting '/nix/store/ym81ma4pixl0kjn4msp9691djr7x63py-diffutils-3.12'
 deleting unused links...
-note: hard linking is currently saving 12.1 GiB
-2614 store paths deleted, 10.9 GiB freed
+note: hard linking is currently saving 8.5 GiB
+2414 store paths deleted, 7.9 GiB freed
 ```
 <!-- END mdsh -->
 
@@ -71,16 +71,16 @@ sudo nix-collect-garbage --delete-old 2>&1 | tail -n 10
 
 <!-- BEGIN mdsh -->
 ```text
-deleting '/nix/store/sp83dnj5b34rmhdvsnjalzd3fs6qmvrh-prologue.sh.drv'
-deleting '/nix/store/03s2q0fwzdb72b63h5la386y9f3qyg7z-gridtables-0.1.1.0.tar.gz.drv'
-deleting '/nix/store/xfmnpvhyqnkyj8cnlmaan88l4n129ccz-dry-activate.drv'
-deleting '/nix/store/anzqfbwvrd7w846j0alkrp2jvvxmp6l9-source.drv'
-deleting '/nix/store/avvrvqqlnzf2w91pfzgsfvqycdy1zvvy-unit-script-nix-gc-start.drv'
-deleting '/nix/store/vc5v9bmpk4m9q3pvir2zwq528vm3xbl3-skylighting-format-typst-0.1.tar.gz.drv'
-deleting '/nix/store/lgf23b7l73s4snw81i52ax4115k6hccy-source.drv'
+deleting '/nix/store/drs48adc36fdh9mhcycldgradb3ix8hq-hm-putter.json'
+deleting '/nix/store/lkc7d4q6s5bbfqic727i425nrkb7sf59-home-manager-files'
+deleting '/nix/store/10kg89q2k31i7x1lzl1y6diyxyjv1m8n-home-manager-files.drv'
+deleting '/nix/store/y8196q1yh31vhm20g5l2d6ymbmdw2qz2-hm_.configzsh.zshrc'
+deleting '/nix/store/cj2w4c212qk0bxhz9m7c5zcswarinfff-home-manager-path.drv'
+deleting '/nix/store/6nk1daafbgfjwppcqc7qlirpcv0awa07-home-manager-path'
+deleting '/nix/store/p50w889rmppzp3z3sngx64cp8yc8jdn9-hm_.configzsh.zshrc.drv'
 deleting unused links...
-note: hard linking is currently saving 10.7 GiB
-437 store paths deleted, 1.8 GiB freed
+note: hard linking is currently saving 8.5 GiB
+20 store paths deleted, 3.6 MiB freed
 ```
 <!-- END mdsh -->
 
