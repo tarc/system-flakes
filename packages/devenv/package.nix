@@ -52,8 +52,8 @@ rustPlatform.buildRustPackage {
   src = fetchFromGitHub {
     owner = "cachix";
     repo = "devenv";
-    rev = "8566ba531135bf196863afb5fc746b255e4205e9";
-    hash = "sha256-1ji5ntUVo83tZc5453OkgXG4N1QA/CZ7pgB78n/2rJU=";
+    rev = "a025877b8bdbb50e5c372a91414f8351ad35e442";
+    hash = "sha256-faUKt1h9YsgD297YVubEONouvopJa2JgtNjb4YBsAh8=";
   };
 
   cargoHash = "sha256-sl+RJE7yzDil7nyBXRzCVihJoJF5tIONrJFsBAMlSjQ=";
