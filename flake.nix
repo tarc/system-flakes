@@ -185,7 +185,7 @@
     # is pre-1.0 and its C ABI changes without compatibility guarantees, so a
     # mismatched revision here builds but crashes at runtime with e.g.
     # "terminal error: invalid value" instead of failing to compile.
-    ghostty.url = "github:ghostty-org/ghostty/22d13172cde98a0a4dda05d3d6a3fcb0dd8ed018";
+    ghostty.url = "github:ghostty-org/ghostty/108cacb17ed8990840cd14abfce43d8ed8503ca1";
     ghostty.flake = false;
 
     # Select defaults
