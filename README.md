@@ -61,7 +61,7 @@ deleting '/nix/store/c1ydjl6g0r7b675y44ksxy3cjr48g7g6-python3.14-platformdirs-4.
 deleting '/nix/store/ym81ma4pixl0kjn4msp9691djr7x63py-diffutils-3.12'
 deleting unused links...
 note: hard linking is currently saving 8.5 GiB
-2414 store paths deleted, 7.9 GiB freed
+2736 store paths deleted, 8.0 GiB freed
 ```
 <!-- END mdsh -->
 
@@ -71,16 +71,16 @@ sudo nix-collect-garbage --delete-old 2>&1 | tail -n 10
 
 <!-- BEGIN mdsh -->
 ```text
-deleting '/nix/store/drs48adc36fdh9mhcycldgradb3ix8hq-hm-putter.json'
-deleting '/nix/store/lkc7d4q6s5bbfqic727i425nrkb7sf59-home-manager-files'
-deleting '/nix/store/10kg89q2k31i7x1lzl1y6diyxyjv1m8n-home-manager-files.drv'
-deleting '/nix/store/y8196q1yh31vhm20g5l2d6ymbmdw2qz2-hm_.configzsh.zshrc'
-deleting '/nix/store/cj2w4c212qk0bxhz9m7c5zcswarinfff-home-manager-path.drv'
-deleting '/nix/store/6nk1daafbgfjwppcqc7qlirpcv0awa07-home-manager-path'
-deleting '/nix/store/p50w889rmppzp3z3sngx64cp8yc8jdn9-hm_.configzsh.zshrc.drv'
+deleting '/nix/store/cvrcy6qaff8g7wv4gq8bp9pn22621ayp-system-units.drv'
+deleting '/nix/store/xfw30ziimvj719ahk0041imkdg7wkksb-unit-home-manager-tarci.service.drv'
+deleting '/nix/store/sj947mnrh00adp4dq2yxh0zx6p3zszkn-home-manager-generation.drv'
+deleting '/nix/store/zh17zxqzmfpsvhwaj8y88aawh8g00jls-activation-script.drv'
+deleting '/nix/store/widb9nr4w2xf26lmkxqnpra9pfjcv4b6-home-manager-path.drv'
+deleting '/nix/store/245zc9pq2yw99m0ziksb7zxfpqv209js-home-manager-generation'
+deleting '/nix/store/j1074m8f5lmfmwfn9b7bynfng6apja73-home-manager-path'
 deleting unused links...
 note: hard linking is currently saving 8.5 GiB
-20 store paths deleted, 3.6 MiB freed
+14 store paths deleted, 3.5 MiB freed
 ```
 <!-- END mdsh -->
 
