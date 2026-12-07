@@ -52,11 +52,11 @@ rustPlatform.buildRustPackage {
   src = fetchFromGitHub {
     owner = "cachix";
     repo = "devenv";
-    rev = "43c7cabaec2c204d4f906fd243cba67b6acf8a34";
-    hash = "sha256-Fc9GwOqCqNyFkq2mp8zHMxjzhlwoHKrkIQSKHaxq/nc=";
+    rev = "3dbbf333671e3315d6f7a92cc4280ac5d998eb3e";
+    hash = "sha256-/r+LFt0GxbOIp8yCfp59J8MlJv9Jc24W/+AuBJWDLsc=";
   };
 
-  cargoHash = "sha256-f0Wb+CaZLEQnMGayds2kxhKD8HSfKAqjZ3JFXB2G/+E=";
+  cargoHash = "sha256-AfKeXmc3uKyZHVcv50icdm08P7iw/l/qJum9X21DZRQ=";
 
   # Link libghostty-vt dynamically: statically linking its Zig-built archive
   # fails with GCC 16 (`ld.bfd: .eh_frame_hdr refers to overlapping FDEs`).
