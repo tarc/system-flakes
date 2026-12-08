@@ -56,7 +56,7 @@ rustPlatform.buildRustPackage {
     hash = "sha256-/r+LFt0GxbOIp8yCfp59J8MlJv9Jc24W/+AuBJWDLsc=";
   };
 
-  cargoHash = "sha256-AfKeXmc3uKyZHVcv50icdm08P7iw/l/qJum9X21DZRQ=";
+  cargoHash = "sha256-8khmp9J9ZNgX8m6i5BiY5OgfZHmLMXz5Ah6Cpa/oaFE=";
 
   # Link libghostty-vt dynamically: statically linking its Zig-built archive
   # fails with GCC 16 (`ld.bfd: .eh_frame_hdr refers to overlapping FDEs`).
@@ -121,6 +121,14 @@ rustPlatform.buildRustPackage {
     git config user.name "Test User"
     git add -A
     popd
+
+    # SecretSpec's as_path secrets run a `secretspec` helper: $SECRETSPEC_BIN,
+    # else one beside the running executable, else PATH. A release test binary
+    # sits in target/<triple>/release/deps, but the `secretspec` bin this
+    # build produces sits one level up, so point the tests at it. Absolute:
+    # nextest runs each test binary from its crate's directory.
+    export SECRETSPEC_BIN=$(find "$PWD/target" -path '*/release/secretspec' -type f | head -n1)
+    test -n "$SECRETSPEC_BIN"
   '';
 
   useNextest = true;
