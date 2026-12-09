@@ -58,6 +58,12 @@ in
       weechat.enable = true;
       clipboard.enable = true;
 
+      # Held in ~/.claude/settings.json on every switch (home-modules/claude-code.nix).
+      claude.settings = {
+        # Auto-compact at the full 1M-token window, for every model.
+        autoCompactWindow = 1000000;
+      };
+
       programs.git.settings = {
         user = {
           email = "tarcisio.genaro@gmail.com";

@@ -34,6 +34,18 @@ nixos-rebuild COMMAND:
       {{ record }} step "\`just {{ COMMAND }}\` succeeded in ${took}s$same$skipped" || true
       if [ "{{ COMMAND }}" = switch ]; then
         {{ record }} result "The system is on \`$(basename "$after" | cut -c1-7)…\` ($(basename "$after" | cut -d- -f2-))" || true
+        # Home Manager's activation already ran it with --fix, but its output
+        # only reaches the journal: show what is still wrong here.
+        check="$HOME/.nix-profile/bin/claude-settings-check"
+        if [ -x "$check" ]; then
+          if ! out=$("$check" 2>&1); then
+            printf '%s\n' "$out" >&2
+            {{ record }} open "claude-settings-check after the switch: $(grep -E '^(error|warning):' <<<"$out" | paste -sd ';' - | sed 's/;/; /g')" || true
+          elif grep -q '^warning:' <<<"$out"; then
+            printf '%s\n' "$out" >&2
+            {{ record }} note "claude-settings-check after the switch: $(grep '^warning:' <<<"$out" | paste -sd ';' - | sed 's/;/; /g')" || true
+          fi
+        fi
       fi
     else
       err=$(grep -m1 'error:' "$log" | cut -c1-240)

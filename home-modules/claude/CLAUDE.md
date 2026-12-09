@@ -14,7 +14,7 @@ Every C++ project is set up with conan-flake (https://codeberg.org/tarcisio/cona
 
 Never edit, or suggest editing, `~/.zshrc`, `~/.config/*`, or any other system/user configuration file directly. They are home-manager/NixOS symlinks into the read-only Nix store. The configuration is versioned in `~/projects/system-flakes/` (home-manager modules in `home-modules/`). When a config change is needed, first check whether system-flakes already handles it (e.g. `programs.devenv.enable` already installs devenv and its zsh hook); if not, propose the change as an edit to the relevant module there.
 
-Exception: `~/.claude/CLAUDE.md` and `~/.claude/skills/{ci-local,gh-tracker,pr-stack,wsl-keep-awake,wsl-windows-rust}` are out-of-store links (`mkOutOfStoreSymlink`, from `home-modules/claude-code.nix`) into `~/projects/system-flakes/home-modules/claude/`. Although `readlink` shows a `/nix/store` hop, they resolve to the working copy: edit them in place, and the edits become uncommitted changes in system-flakes. Adding, removing or renaming one needs an edit to `home-modules/claude-code.nix` and a `just switch`. A new skill (e.g. from skill-creator) starts as an ordinary directory in `~/.claude/skills/`; move it into the repo and add it to the module if it should be versioned. Everything else in `~/.claude` (`settings.json`, `rules/`, `scripts/`, `footprint.md`, GSD files, runtime state) stays unmanaged and is edited as usual.
+Exception: `~/.claude/CLAUDE.md` and `~/.claude/skills/{ci-local,gh-tracker,pr-stack,wsl-keep-awake,wsl-windows-rust}` are out-of-store links (`mkOutOfStoreSymlink`, from `home-modules/claude-code.nix`) into `~/projects/system-flakes/home-modules/claude/`. Although `readlink` shows a `/nix/store` hop, they resolve to the working copy: edit them in place, and the edits become uncommitted changes in system-flakes. Adding, removing or renaming one needs an edit to `home-modules/claude-code.nix` and a `just switch`. A new skill (e.g. from skill-creator) starts as an ordinary directory in `~/.claude/skills/`; move it into the repo and add it to the module if it should be versioned. Everything else in `~/.claude` (`settings.json`, `rules/`, `scripts/`, `footprint.md`, GSD files, runtime state) stays unmanaged and is edited as usual, with one exception: `settings.json` stays a plain file, but the keys in `claude.settings` (set in `home-configurations/tarci.nix`, such as `autoCompactWindow`) are merged back in on every switch, so change those there, not in the file. `claude-settings-check` shows any drift, a per-model `modelSettings` entry that overrides a pinned key, and broken links.
 
 ## Footprint: build artifacts and Nix GC roots
 
@@ -51,6 +51,14 @@ On this machine (WSL2), the whole Linux filesystem lives in one virtual disk on 
 ## Verify before asserting
 
 - Before stating that something can't work, is missing, has no owner, or behaves a certain way ("it aborts", "it retries", "it caches"), run the one command that would disprove it — above all when the claim is load-bearing or about to be posted publicly. Plausible reasoning has repeatedly produced confident, wrong conclusions. A normalisation ("A tracks B") is a claim too: check it against like-for-like data.
+
+## Turn rules into checks
+
+When a rule in a `CLAUDE.md`, a skill or a memory states something a machine can test (a file must stay plain, a link must resolve, a value must hold), propose making it an automatic check that runs where the rule matters: a Home Manager activation, a `just` recipe, a pre-push hook, CI. Keep the prose for the why, and point it at the check.
+
+- **Run it where its output gets read.** A check nobody sees is the same as no check: Home Manager activation output, for example, only reaches the journal.
+- **Fix only what it owns.** A file that something else also writes gets a narrow fix, never a takeover.
+- **Example:** system-flakes' `home-modules/claude-code.nix` turned "`settings.json` stays unmanaged", the pinned `autoCompactWindow` and "links break if the checkout moves" into `claude-settings-check`. Activation runs it with `--fix` on every switch, merging back only the keys in `claude.settings`. `just switch` runs it again, prints what's wrong and records it in the run report.
 
 <!-- BOOSTGRAPH_START -->
 ## BoostGraph
