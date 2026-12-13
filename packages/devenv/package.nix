@@ -28,15 +28,15 @@
 
 let
   version = "2.4.0";
-  devenvNixVersion = "2.35";
-  devenvNixRev = "fdd46da628fef434436769e55b3ae2bd75dc9e20";
+  devenvNixVersion = "2.36";
+  devenvNixRev = "a518f7091eb5ee49fce6ab64df15be2e7eaf2884";
 
   devenvNixSrc = fetchFromGitHub {
     name = "devenv-nix-${devenvNixVersion}-source";
     owner = "cachix";
     repo = "nix";
     rev = devenvNixRev;
-    hash = "sha256-KbmQ/OAzNBf1dRGWYoXNpv6cU6WqfxnuVJ7MC213/pM=";
+    hash = "sha256-2daoM7xSzEv6Bkl7r2Fbsk6ic6Ygfsy07whEAxZmMic=";
   };
 
   nix_components = (nixVersions.nixComponents_git.overrideSource devenvNixSrc).overrideScope (
