@@ -52,16 +52,16 @@ nix-collect-garbage --delete-old 2>&1 | tail -n 10
 
 <!-- BEGIN mdsh -->
 ```text
-deleting '/nix/store/sfnb4k5hrk4bh2m5jw2wfl6xpnq8ambf-zstd-1.5.7-dev'
-deleting '/nix/store/sm5x26kfk1g7n2vjg1rwvdyv74s187fg-python3.14-markupsafe-3.0.4'
-deleting '/nix/store/a8jlriv29vjf8x3r6r53yhqq453rbwgs-source.drv'
-deleting '/nix/store/g7r78ycq3g2jqlc658c458wp293r991x-818e4ac441fa27e9fac893496fc5a4fbe0a58689.patch.drv'
-deleting '/nix/store/v8rvs8a53pimhkhr4x6k8mqdnr2l171r-patchelf-0.15.2'
-deleting '/nix/store/c1ydjl6g0r7b675y44ksxy3cjr48g7g6-python3.14-platformdirs-4.11.3'
-deleting '/nix/store/ym81ma4pixl0kjn4msp9691djr7x63py-diffutils-3.12'
+deleting '/nix/store/137ir8kyb05ckpyyqp6ydnpj706ckbsn-quinn-proto-0.11.18'
+deleting '/nix/store/as7rf25m12l82p1c1yns274mw850zah3-expand-response-params'
+deleting '/nix/store/29aj0lqkk1s356xq3ab1d9xdw9hm4a9x-objc2-quartz-core-0.2.2'
+deleting '/nix/store/0fnsv2x0nf4mrwab6vyygx7h61zmmvxc-rand_xorshift-0.5.0'
+deleting '/nix/store/fpr1a8fw4230326xyavfmwbmbrkxyzgi-dummy-xdg-mime-dirs1'
+deleting '/nix/store/bh0idydy2pbrbv7zpjlipi6vmdwiqyq0-source.drv'
+deleting '/nix/store/092gwrwfa2rwidg9ca5p9mm4nm643rwv-thiserror-2.0.20'
 deleting unused links...
-note: hard linking is currently saving 8.7 GiB
-450 store paths deleted, 5.7 GiB freed
+note: hard linking is currently saving 11.9 GiB
+588 store paths deleted, 2.3 GiB freed
 ```
 <!-- END mdsh -->
 
@@ -71,16 +71,16 @@ sudo nix-collect-garbage --delete-old 2>&1 | tail -n 10
 
 <!-- BEGIN mdsh -->
 ```text
-deleting '/nix/store/2cc38ldyj7vxbxqhd9mfpayf497jkgg9-activate.drv'
-deleting '/nix/store/k45b6dn0zixhs4i6il1jc72rpc3662ad-etc.drv'
-deleting '/nix/store/c5bmdf82hwnz2zw80di3s6239bhiql5a-system-units.drv'
-deleting '/nix/store/cwxf76yhqpf94hyc1k6hwlkkw1mxqphb-unit-home-manager-tarci.service.drv'
-deleting '/nix/store/agzxx69jqj59jljn1v6plxqk1b0a9k5m-home-manager-generation'
-deleting '/nix/store/96kg6f0z9z4m82zg919nk25906i2cclj-home-manager-generation.drv'
-deleting '/nix/store/645wx16pf0kr3x2fb3vwn2inq42y68cs-activation-script.drv'
+deleting '/nix/store/nppqw1k1c58sfn0mpr4hizr7fmxq0bjj-hm-modules-messages'
+deleting '/nix/store/3435mrlhfxcgv2123l79x5i8hzfgrscm-check-link-targets.sh.drv'
+deleting '/nix/store/liiq46ll1pa45vwnniy236psv105hn80-home-manager-path'
+deleting '/nix/store/3w6b5rkp4xssd8z0hd5zxi621hf2vr0z-home-manager-path.drv'
+deleting '/nix/store/pzz1554km8x1ya6fd6q5bksfz0sblkmb-cleanup.drv'
+deleting '/nix/store/lwb5y9i16yvz1kwa5p0bf11y5dnqmn04-options.json.drv'
+deleting '/nix/store/i5zpbg52krz2ygf2s3d67wi724cjii0r-hm-modules-messages.drv'
 deleting unused links...
-note: hard linking is currently saving 8.7 GiB
-12 store paths deleted, 155.3 KiB freed
+note: hard linking is currently saving 11.9 GiB
+45 store paths deleted, 3.8 MiB freed
 ```
 <!-- END mdsh -->
 
