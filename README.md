@@ -52,16 +52,16 @@ nix-collect-garbage --delete-old 2>&1 | tail -n 10
 
 <!-- BEGIN mdsh -->
 ```text
-deleting '/nix/store/137ir8kyb05ckpyyqp6ydnpj706ckbsn-quinn-proto-0.11.18'
-deleting '/nix/store/as7rf25m12l82p1c1yns274mw850zah3-expand-response-params'
-deleting '/nix/store/29aj0lqkk1s356xq3ab1d9xdw9hm4a9x-objc2-quartz-core-0.2.2'
-deleting '/nix/store/0fnsv2x0nf4mrwab6vyygx7h61zmmvxc-rand_xorshift-0.5.0'
-deleting '/nix/store/fpr1a8fw4230326xyavfmwbmbrkxyzgi-dummy-xdg-mime-dirs1'
-deleting '/nix/store/bh0idydy2pbrbv7zpjlipi6vmdwiqyq0-source.drv'
-deleting '/nix/store/092gwrwfa2rwidg9ca5p9mm4nm643rwv-thiserror-2.0.20'
+deleting '/nix/store/r9azlfkh3qzngliarwv5xh87grjnivv3-rustls-webpki-0.103.16'
+deleting '/nix/store/yx2k9246l92fk1k820d50j24k6qk69w9-core-graphics-0.24.0'
+deleting '/nix/store/dl0999vzig90cv7n5v9xjcsyzxickj6j-notify-8.2.0'
+deleting '/nix/store/c2q3c32db38c3fpyynv4y9mnybaj5nj0-unicode-script-0.5.8'
+deleting '/nix/store/d3p6hkbfvd9ylk3gd7lhp0pvdngz6vh4-wayland-cursor-0.31.14'
+deleting '/nix/store/papxwgajjqb60yf5k036j0bgjxp1zdsf-shuttle-0.8.1'
+deleting '/nix/store/rhgz9j8szbpknzzjd87nsjxbfrahq5zx-object-0.37.3'
 deleting unused links...
-note: hard linking is currently saving 11.9 GiB
-588 store paths deleted, 2.3 GiB freed
+note: hard linking is currently saving 11.5 GiB
+2358 store paths deleted, 7.3 GiB freed
 ```
 <!-- END mdsh -->
 
@@ -71,16 +71,16 @@ sudo nix-collect-garbage --delete-old 2>&1 | tail -n 10
 
 <!-- BEGIN mdsh -->
 ```text
-deleting '/nix/store/nppqw1k1c58sfn0mpr4hizr7fmxq0bjj-hm-modules-messages'
-deleting '/nix/store/3435mrlhfxcgv2123l79x5i8hzfgrscm-check-link-targets.sh.drv'
-deleting '/nix/store/liiq46ll1pa45vwnniy236psv105hn80-home-manager-path'
-deleting '/nix/store/3w6b5rkp4xssd8z0hd5zxi621hf2vr0z-home-manager-path.drv'
-deleting '/nix/store/pzz1554km8x1ya6fd6q5bksfz0sblkmb-cleanup.drv'
-deleting '/nix/store/lwb5y9i16yvz1kwa5p0bf11y5dnqmn04-options.json.drv'
-deleting '/nix/store/i5zpbg52krz2ygf2s3d67wi724cjii0r-hm-modules-messages.drv'
+deleting '/nix/store/yfgfvcc5il5v1la9k41b2m5xkzmli73a-home-configuration-reference-manpage'
+deleting '/nix/store/zd3dvbrzhb924n7v27qcm7h4hbsbcpcq-hm_.configzsh.zshrc'
+deleting '/nix/store/yzl8ps2n0lb15v81f2hxm9g8wns6apsm-hm_.configzsh.zshrc.drv'
+deleting '/nix/store/9n2l8iglzsi9vbhqjf8vsrgs2f3kjr34-activation-script.drv'
+deleting '/nix/store/s0dka8ngv3hwv6p8vjc92jmyfc03q936-home-manager-path.drv'
+deleting '/nix/store/pj4c95fbm8gwyzllxirgcllkb2adn2v5-home-configuration-reference-manpage.drv'
+deleting '/nix/store/c5a0bc9qgi3sjin3lw9bk6d0nv40ccp3-options.json.drv'
 deleting unused links...
-note: hard linking is currently saving 11.9 GiB
-45 store paths deleted, 3.8 MiB freed
+note: hard linking is currently saving 11.4 GiB
+51 store paths deleted, 11.1 MiB freed
 ```
 <!-- END mdsh -->
 
