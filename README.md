@@ -60,8 +60,8 @@ deleting '/nix/store/d3p6hkbfvd9ylk3gd7lhp0pvdngz6vh4-wayland-cursor-0.31.14'
 deleting '/nix/store/papxwgajjqb60yf5k036j0bgjxp1zdsf-shuttle-0.8.1'
 deleting '/nix/store/rhgz9j8szbpknzzjd87nsjxbfrahq5zx-object-0.37.3'
 deleting unused links...
-note: hard linking is currently saving 11.5 GiB
-2358 store paths deleted, 7.3 GiB freed
+note: hard linking is currently saving 8.7 GiB
+2244 store paths deleted, 3.9 GiB freed
 ```
 <!-- END mdsh -->
 
@@ -71,16 +71,16 @@ sudo nix-collect-garbage --delete-old 2>&1 | tail -n 10
 
 <!-- BEGIN mdsh -->
 ```text
-deleting '/nix/store/yfgfvcc5il5v1la9k41b2m5xkzmli73a-home-configuration-reference-manpage'
-deleting '/nix/store/zd3dvbrzhb924n7v27qcm7h4hbsbcpcq-hm_.configzsh.zshrc'
-deleting '/nix/store/yzl8ps2n0lb15v81f2hxm9g8wns6apsm-hm_.configzsh.zshrc.drv'
-deleting '/nix/store/9n2l8iglzsi9vbhqjf8vsrgs2f3kjr34-activation-script.drv'
-deleting '/nix/store/s0dka8ngv3hwv6p8vjc92jmyfc03q936-home-manager-path.drv'
-deleting '/nix/store/pj4c95fbm8gwyzllxirgcllkb2adn2v5-home-configuration-reference-manpage.drv'
-deleting '/nix/store/c5a0bc9qgi3sjin3lw9bk6d0nv40ccp3-options.json.drv'
+removing old generations of profile /nix/var/nix/profiles/system
+removing profile version 624
+removing old generations of profile /nix/var/nix/profiles/per-user/root/channels
+removing old generations of profile /nix/var/nix/profiles/per-user/root/channels
+finding garbage collector roots...
+removing stale link from "/nix/var/nix/gcroots/auto/vqgslmqmnqpqp1caf962kch2iz15aiqz" to "/nix/var/nix/profiles/system-624-link"
+deleting garbage...
 deleting unused links...
-note: hard linking is currently saving 11.4 GiB
-51 store paths deleted, 11.1 MiB freed
+note: hard linking is currently saving 8.7 GiB
+0 store paths deleted, 0.0 KiB freed
 ```
 <!-- END mdsh -->
 
