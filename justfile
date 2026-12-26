@@ -299,6 +299,6 @@ gc:
 report *ARGS:
     @node scripts/run-report.mjs "$@"
 
-# Auto-format the project tree
+# Auto-format the project tree; this also runs the README's embedded commands, which collect garbage
 fmt:
-    treefmt
+    nix fmt

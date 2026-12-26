@@ -73,55 +73,19 @@
               ...
             }:
             {
-              treefmt.config = {
-                projectRootFile = "README.md";
-                # Live ~/.claude files (out-of-store links): mdformat would
-                # rewrite SKILL.md YAML frontmatter into thematic breaks.
-                settings.global.excludes = [ "home-modules/claude/**" ];
-                programs = {
-                  alejandra.enable = false;
-                  nixfmt.enable = true;
-                  deadnix = {
-                    enable = true;
-                    no-lambda-pattern-names = true;
-                    no-lambda-arg = true;
-                  };
-                  mdformat.enable = true;
-                  just.enable = true;
-                  mdsh.enable = true;
+              treefmt = {
+                imports = [ ./treefmt.nix ];
+                config = {
+                  projectRootFile = "README.md";
+                  # Live ~/.claude files (out-of-store links): mdformat would
+                  # rewrite SKILL.md YAML frontmatter into thematic breaks.
+                  settings.global.excludes = [ "home-modules/claude/**" ];
                 };
               };
 
               _module.args.pkgs = import inputs.nixpkgs {
                 inherit system;
-                overlays = [
-                  (
-                    _: prev:
-                    let
-                      name = "mdsh";
-                      version = "0.9.3";
-                      versionHash = "sha256-W9znh93RokghlqIjRRjIUJmkXxUAtLZtpZfGceTPK14=";
-                      versionCargoHash = "sha256-JbmHwAn3oXUUXsiQgCcZSBBS9o9Kam66MWHnbo25Fxg=";
-                      src = prev.fetchFromGitHub {
-                        owner = "tarc";
-                        repo = name;
-                        # tag = "v${version}";
-                        rev = "cd7d2374b551fbe5bf02367398cf6d6b140fca38";
-                        hash = versionHash;
-                      };
-                    in
-                    {
-                      mdsh = prev.mdsh.overrideAttrs (_: rec {
-                        inherit version src;
-                        cargoDeps = prev.rustPlatform.fetchCargoVendor {
-                          inherit src;
-                          name = "${name}-${version}-vendor";
-                          hash = versionCargoHash;
-                        };
-                      });
-                    }
-                  )
-                ];
+                overlays = [ (import ./overlays/mdsh.nix { }) ];
                 config = { };
               };
 
