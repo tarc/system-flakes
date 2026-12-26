@@ -6,18 +6,14 @@
 }:
 let
   inherit (pkgs) callPackage;
-  inherit (callPackage ../packages/devpod { }) devpod devpod-desktop;
   devenv = callPackage ../packages/devenv/package.nix { };
   jfrog-boost = callPackage ../packages/jfrog-boost/package.nix { inherit systemFlakes; };
 in
 {
   nixpkgs = {
     overlays = [
-      # inputs.rust-overlay.overlays.default
-      # (import ./devenv.nix { inherit systemFlakes; })
       (final: prev: {
         inherit devenv;
-        inherit devpod devpod-desktop;
         inherit jfrog-boost;
         # nixpkgs' own libghostty-vt lags devenv's Cargo.lock (which bumps
         # the native library often, pre-1.0 with no ABI stability). Build
@@ -29,9 +25,7 @@ in
           optimize = "ReleaseSafe";
         };
       })
-      # (import ./devenv-override-input.nix { inherit systemFlakes; })
       (import ./weechat.nix { inherit systemFlakes; })
-      # (import ./auggie.nix { inherit systemFlakes; })
       (import ./embedme.nix { inherit systemFlakes; })
       (import ./mdsh.nix { inherit systemFlakes; })
       (import ./nixpkgs-pins.nix { inherit systemFlakes; })

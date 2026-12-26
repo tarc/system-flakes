@@ -25,7 +25,6 @@ in
     # (factorseal's docs/plans/gnome-keyring-import.md, "Rollout on poita").
     inputs.factorseal.packages.${pkgs.stdenv.hostPlatform.system}.default
     age
-    # auggie
     claude-agent-acp
     claude-code
     codex

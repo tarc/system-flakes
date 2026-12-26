@@ -1,5 +1,5 @@
 {
-  description = "NixOS/nix-darwin/home-manager configuration using Nix Flakes.";
+  description = "NixOS/home-manager configuration using Nix Flakes.";
 
   outputs =
     { flake-parts, ... }@inputs:
@@ -150,8 +150,6 @@
     # nixpkgs-darwin-lib.url = "github:NixOS/nixpkgs/nixpkgs-24.11-darwin?dir=lib";
     # nixos-26-05.url = "github:NixOS/nixpkgs/nixos-26.05";
     # nixos-26-05-lib.url = "github:NixOS/nixpkgs/nixos-26.05?dir=lib";
-    devenv-nixpkgs.url = "github:cachix/devenv-nixpkgs/rolling";
-    devenv-nixpkgs-lib.url = "github:cachix/devenv-nixpkgs/rolling";
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
     nixpkgs-unstable-lib.url = "github:NixOS/nixpkgs/nixpkgs-unstable?dir=lib";
 
@@ -161,11 +159,9 @@
     ez-configs.url = "github:ehllie/ez-configs";
     # home-manager-pinned.url = "github:nix-community/home-manager?rev=f09af49406ffad37acb6538d3207189a1a1e0b7e";
     home-manager-master.url = "github:nix-community/home-manager";
-    nix-darwin.url = "github:nix-darwin/nix-darwin/master";
     treefmt-nix.url = "github:numtide/treefmt-nix";
     systems.url = "github:nix-systems/default";
     agenix.url = "github:ryantm/agenix";
-    rust-overlay.url = "github:oxalica/rust-overlay";
     # FactorSeal: its CLI first (to move gnome-keyring's items into the
     # vault), then its NixOS module (mode = "wsl": the WSL keyring served
     # from the vault on Windows). The local work branch until it is
@@ -198,9 +194,7 @@
     ez-configs.inputs.flake-parts.follows = "flake-parts";
     # home-manager-pinned.inputs.nixpkgs.follows = "nixpkgs";
     home-manager-master.inputs.nixpkgs.follows = "nixpkgs";
-    nix-darwin.inputs.nixpkgs.follows = "nixpkgs";
     treefmt-nix.inputs.nixpkgs.follows = "nixpkgs";
     agenix.inputs.nixpkgs.follows = "nixpkgs";
-    rust-overlay.inputs.nixpkgs.follows = "nixpkgs";
   };
 }
