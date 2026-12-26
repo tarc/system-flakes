@@ -113,14 +113,15 @@ in
         2. Run the custom command `/update-devenv-version` to update @${devenvPackage}
         3. Run the custom command `/update-devenv-nix` to update the nix source in @${devenvPackage}
         4. Run the custom command `/sync-devenv-ghostty` to keep the `ghostty` input of @flake.nix on the revision this devenv commit requires
-        5. Run `just switch` to switch to the updated configuration — always run this, even if steps 1-4 made no changes: whether a previous @${devenvPackage} update was ever actually switched isn't reliably knowable, and `just switch` is cheap (Nix reuses already-built store paths) when nothing changed
-        6. If the switch fails on a cargoHash staleness issue (see the two failure shapes documented in @NIX-HASH-RECIPES.md — one of them reports no ready-to-use hash), update `cargoHash` in @${devenvPackage} setting it to the empty string: `cargoHash = "";`, but only if the failure hasn't already reported a ready `got: sha256-...` value, in which case skip the next step and use that value directly in the step after
-        7. Run `just switch` again to get the right cargo hash. It will be automatically computed and reported in the logs
-        8. Use this hash to update `cargoHash` in @${devenvPackage}
-        9. Run `just switch` again to switch to the updated configuration
-        10. Commit the changes if the switch succeeds and the cargo hash is updated
+        5. Run `just libgit2-override`. If it prints `removable`, delete `inherit libgit2;`, the comment above it and the `libgit2` argument from @${devenvPackage} (see "The libgit2 override of devenv's Nix" in `CLAUDE.md`), and commit that. `needed` and `none` mean there is nothing to do
+        6. Run `just switch` to switch to the updated configuration — always run this, even if steps 1-5 made no changes: whether a previous @${devenvPackage} update was ever actually switched isn't reliably knowable, and `just switch` is cheap (Nix reuses already-built store paths) when nothing changed
+        7. If the switch fails because devenv's Nix doesn't compile after step 5 removed the override, put the override back, switch again and add a `note`. If it fails on a cargoHash staleness issue (see the two failure shapes documented in @NIX-HASH-RECIPES.md — one of them reports no ready-to-use hash), update `cargoHash` in @${devenvPackage} setting it to the empty string: `cargoHash = "";`, but only if the failure hasn't already reported a ready `got: sha256-...` value, in which case skip the next step and use that value directly in the step after
+        8. Run `just switch` again to get the right cargo hash. It will be automatically computed and reported in the logs
+        9. Use this hash to update `cargoHash` in @${devenvPackage}
+        10. Run `just switch` again to switch to the updated configuration
+        11. Commit the changes if the switch succeeds and the cargo hash is updated
 
-        What to report: `just devenv-pins` and `just switch` record their own outcomes, the switch also the system path as `result`. Add a `step` for each sub-command that ran (its commit as `<sha>: <what>`, or that nothing changed) and for any `cargoHash` fix; an `open` item for the interactive-shell check when `/sync-devenv-ghostty` moved the Ghostty pin; a `note` for anything that ran for the first time or behaved unexpectedly; and last the `headline`
+        What to report: `just devenv-pins`, `just libgit2-override` and `just switch` record their own outcomes, the switch also the system path as `result`. Add a `step` for each sub-command that ran (its commit as `<sha>: <what>`, or that nothing changed) and for any `cargoHash` fix; an `open` item for the interactive-shell check when `/sync-devenv-ghostty` moved the Ghostty pin; a `note` for anything that ran for the first time or behaved unexpectedly; and last the `headline`
       '';
 
       rebase-devenv-branch = ''

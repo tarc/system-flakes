@@ -249,6 +249,26 @@ devenv-pins:
       {{ record }} step "\`just devenv-pins\`: stale (${moved[*]}), so the sub-commands run" || true
     fi
 
+# Print whether devenv's Nix fork still needs the libgit2 override: none, needed or removable
+libgit2-override:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    pkg=packages/devenv/package.nix
+    if ! grep -q '^ *inherit libgit2;' "$pkg"; then
+      echo none
+      exit 0
+    fi
+    rev=$(sed -n 's/^ *devenvNixRev = "\(.*\)";.*/\1/p' "$pkg")
+    # git_status_list is libgit2 1.x API: 2.0 dropped it, and a Nix that builds with 2.0 no longer uses it.
+    source=$(curl -fsSL "https://raw.githubusercontent.com/cachix/nix/$rev/src/libfetchers/git-utils.cc")
+    if grep -q git_status_list <<<"$source"; then
+      echo needed
+      {{ record }} step "\`just libgit2-override\`: still needed, the Nix fork \`${rev:0:7}\` uses the libgit2 1.x API" || true
+    else
+      echo removable
+      {{ record }} step "\`just libgit2-override\`: removable, the Nix fork \`${rev:0:7}\` no longer uses the libgit2 1.x API" || true
+    fi
+
 # Garbage-collect the devenv store, then format the tree; the README's commands collect the system's garbage (see /gc)
 gc:
     #!/usr/bin/env bash

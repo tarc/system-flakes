@@ -16,6 +16,7 @@ A single Nix flake providing NixOS + Home Manager configuration for the host `po
 - `just pin-status` — for each package pinned to an older nixpkgs, whether its pin can go (see "Pinning packages to an older nixpkgs" below).
 - `just boost-status` — `current` or `stale`: whether the boost integrations match the packaged version.
 - `just devenv-pins` — compares the devenv, nix and Ghostty pins with upstream, ending with `status: current` or `status: stale`. `/update-devenv` uses it to skip its sub-commands when nothing moved.
+- `just libgit2-override` — `none`, `needed` or `removable`: whether devenv's Nix fork still needs libgit2 1.x (see "The libgit2 override of devenv's Nix" below).
 - `just report new|add|close|render|list` — the run reports of the main custom commands (see "Run reports" below).
 - `just fmt` / `nix fmt` — run `treefmt` (nixfmt, deadnix, mdformat, just, mdsh) over the tree. **Warning:** `mdsh` executes shell commands embedded in `README.md` and rewrites their output in place — running `nix fmt` can trigger real commands (e.g. `nix-collect-garbage`).
 - `just` (no args) — lists all recipes.
@@ -63,7 +64,7 @@ This is exactly what the `/update-boost` slash command automates, and `/upgrade-
 - `just report close` closes the innermost report. For an outermost report it prints the rendered report and saves it as `.md` next to the JSON: relay that as the final message, editing only for flow. Inside a parent it prints `nested`, and the parent's report will include it. If nothing called the command, the parent is left over from an interrupted run: run the `just report render` that `close` names, and relay that.
 - `just report render [file]` renders a report (by default the latest outermost one), and `just report list [count]` lists recent reports.
 
-Recipes record their own outcome while a report is open (`add --if-open`, which skips a stale report): `just switch` and `just boot` (outcome, time, skipped substituters, and for a switch the system path as `result`), `just update`, `just update-held`, `just hold-status` (the nixpkgs log of a hold still in effect, with the fix distance when the hold has a `fix`), `just pin-status` (the pins log), `just devenv-pins` and `just gc`. Don't repeat what they record: add what needs judgment, such as commits, holds that start or end, notes, open items and the headline.
+Recipes record their own outcome while a report is open (`add --if-open`, which skips a stale report): `just switch` and `just boot` (outcome, time, skipped substituters, and for a switch the system path as `result`), `just update`, `just update-held`, `just hold-status` (the nixpkgs log of a hold still in effect, with the fix distance when the hold has a `fix`), `just pin-status` (the pins log), `just devenv-pins`, `just libgit2-override` and `just gc`. Don't repeat what they record: add what needs judgment, such as commits, holds that start or end, notes, open items and the headline.
 
 Write each entry so it reads on its own, since it can end up nested under a parent's step. The rendered template:
 
@@ -146,6 +147,12 @@ A mismatched revision **builds successfully** but crashes devenv's interactive s
 1. If it moved, update the `ghostty` input's URL in this repo's `flake.nix` to match, before running `just update`.
 
 The `/sync-devenv-ghostty` command does both steps, reading the pin from the exact devenv commit `src` builds (the fork's commit when `src` is overridden), and `/update-devenv` runs it before switching whenever `just devenv-pins` reports that something moved. It still can't check the interactive shell for you.
+
+## The libgit2 override of devenv's Nix
+
+`packages/devenv/package.nix` builds devenv's Nix fork from nixpkgs' `nixComponents_git`, which since nixpkgs c6886d4 (2026-12-24) uses libgit2 2.0. The fork is still written for libgit2 1.x and doesn't compile against 2.0, so the package sets `libgit2` back to nixpkgs' default version, for that Nix only.
+
+The override can go once the fork supports libgit2 2.0. `just libgit2-override` checks the fork's source at `devenvNixRev` for `git_status_list`, which only libgit2 1.x has. `/update-devenv` runs it after moving that revision, because `just devenv-pins` runs before the move and would check the old source. When it prints `removable`, the command deletes the override, and the switch that follows tests the removal.
 
 ## Known environment gotcha: sudo via PATH
 
