@@ -18,6 +18,7 @@
   cmake,
   glibcLocalesUtf8,
   boehmgc,
+  libgit2,
   libghostty-vt,
   zstd,
   llvmPackages,
@@ -42,6 +43,9 @@ let
   nix_components = (nixVersions.nixComponents_git.overrideSource devenvNixSrc).overrideScope (
     finalScope: prevScope: {
       version = devenvNixVersion;
+      # nixComponents_git builds with libgit2 2.0, whose status API this Nix
+      # 2.36 fork doesn't support. Drop once the fork moves to libgit2 2.0.
+      inherit libgit2;
     }
   );
 in

@@ -52,16 +52,16 @@ nix-collect-garbage --delete-old 2>&1 | tail -n 10
 
 <!-- BEGIN mdsh -->
 ```text
-deleting '/nix/store/r9azlfkh3qzngliarwv5xh87grjnivv3-rustls-webpki-0.103.16'
-deleting '/nix/store/yx2k9246l92fk1k820d50j24k6qk69w9-core-graphics-0.24.0'
-deleting '/nix/store/dl0999vzig90cv7n5v9xjcsyzxickj6j-notify-8.2.0'
 deleting '/nix/store/c2q3c32db38c3fpyynv4y9mnybaj5nj0-unicode-script-0.5.8'
 deleting '/nix/store/d3p6hkbfvd9ylk3gd7lhp0pvdngz6vh4-wayland-cursor-0.31.14'
 deleting '/nix/store/papxwgajjqb60yf5k036j0bgjxp1zdsf-shuttle-0.8.1'
+deleting '/nix/store/7ial7ij16302jk99nri2xx7llbmhpjrk-yarn-1.22.22'
+deleting '/nix/store/h54373dikgh05admfydigahd1kn5dhpr-scoped-tls-1.0.1'
 deleting '/nix/store/rhgz9j8szbpknzzjd87nsjxbfrahq5zx-object-0.37.3'
+deleting '/nix/store/iz6v5n550n08fg2xsncdzcizkcjwfh3f-wyz-0.5.1'
 deleting unused links...
-note: hard linking is currently saving 8.7 GiB
-2244 store paths deleted, 3.9 GiB freed
+note: hard linking is currently saving 8.5 GiB
+4583 store paths deleted, 16.0 GiB freed
 ```
 <!-- END mdsh -->
 
@@ -71,16 +71,16 @@ sudo nix-collect-garbage --delete-old 2>&1 | tail -n 10
 
 <!-- BEGIN mdsh -->
 ```text
-removing old generations of profile /nix/var/nix/profiles/system
-removing profile version 624
-removing old generations of profile /nix/var/nix/profiles/per-user/root/channels
-removing old generations of profile /nix/var/nix/profiles/per-user/root/channels
-finding garbage collector roots...
-removing stale link from "/nix/var/nix/gcroots/auto/vqgslmqmnqpqp1caf962kch2iz15aiqz" to "/nix/var/nix/profiles/system-624-link"
-deleting garbage...
+deleting '/nix/store/6s4507yrps02r92b138qm18gfdwrlb8n-home-manager-files.drv'
+deleting '/nix/store/p68w0b8df5cn1fpj91ss1jypz6f6vc1j-hm_.configzsh.zshrc.drv'
+deleting '/nix/store/2dxkxd16cmjkdi2yfiivgh1m2r3hh3mp-devenv-2.4.0.drv'
+deleting '/nix/store/valmc6z7wdi6nmniqxhclaz7zf79aas2-devenv-2.4.0-vendor.drv'
+deleting '/nix/store/19p4hxmxkcbnd9q401z0yka787mp9f1k-devenv-2.4.0'
+deleting '/nix/store/0yalwd04iddhxsaa15iq3p5hdgg3bwa9-devenv-2.4.0-vendor-staging.drv'
+deleting '/nix/store/0shnz40xsqmxhhqhsvmyxjz3lqgx6g05-source.drv'
 deleting unused links...
-note: hard linking is currently saving 8.7 GiB
-0 store paths deleted, 0.0 KiB freed
+note: hard linking is currently saving 8.5 GiB
+25 store paths deleted, 194.0 MiB freed
 ```
 <!-- END mdsh -->
 
