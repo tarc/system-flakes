@@ -12,9 +12,9 @@
       hash = "sha256-2vh5m7QoW4WNGY5S8ZtK6IFOuxi6mGhbl/VdrTjEViI=";
     };
 
-    nodejs = prev.nodejs;
-    yarnInstallHook = prev.yarnInstallHook;
-    yarnConfigHook = prev.yarnConfigHook;
+    inherit (prev) nodejs;
+    inherit (prev) yarnInstallHook;
+    inherit (prev) yarnConfigHook;
   in
   {
     embedme = prev.stdenv.mkDerivation (finalAttrs: {

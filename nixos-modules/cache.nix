@@ -50,7 +50,7 @@ let
       pkgs.cachix
       pkgs.jq
     ];
-    text = (cachixCacheCommandText "" "cachix");
+    text = cachixCacheCommandText "" "cachix";
   };
 
   cachixDryRunScript = pkgs.writeShellApplication {
@@ -59,7 +59,7 @@ let
       pkgs.cachix
       pkgs.jq
     ];
-    text = (cachixCacheCommandText "echo " "cachix");
+    text = cachixCacheCommandText "echo " "cachix";
   };
 
   flakeArchiveScript = pkgs.writeShellApplication {

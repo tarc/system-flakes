@@ -1,0 +1,4 @@
+# empty_pattern and repeated_keys are style rules this repo doesn't follow:
+# modules open with `{ ... }:`, and flake inputs repeat their top-level key.
+disabled = ["empty_pattern", "repeated_keys"]
+ignore = [".devenv", ".direnv"]

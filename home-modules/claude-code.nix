@@ -143,7 +143,7 @@ let
 in
 {
   options.claude.settings = mkOption {
-    type = jsonFormat.type;
+    inherit (jsonFormat) type;
     default = { };
     example = {
       autoCompactWindow = 1000000;

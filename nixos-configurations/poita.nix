@@ -6,7 +6,7 @@
 }:
 let
   cfg = config.wsl;
-  defaultUser = cfg.defaultUser;
+  inherit (cfg) defaultUser;
   home = config.users.users.${defaultUser}.home;
 in
 {

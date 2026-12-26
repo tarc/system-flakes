@@ -1,5 +1,4 @@
-{ ... }@args:
-{
+args: {
   systemFlakes =
     let
       lib = import ./. {
