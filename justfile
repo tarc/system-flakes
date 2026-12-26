@@ -3,6 +3,9 @@ flags := "--show-trace --accept-flake-config"
 # Recipes record their outcome with this while a run report is open (see "Run reports" in CLAUDE.md)
 record := "node scripts/run-report.mjs add --if-open"
 
+# Where `just push` pushes main
+remote := "origin"
+
 default:
     @just --list
 
@@ -11,6 +14,8 @@ default:
 nixos-rebuild COMMAND:
     #!/usr/bin/env bash
     set -uo pipefail
+    just preflight || exit 1
+    cmd={{ COMMAND }}
     live=""
     dead=""
     { read -r live; read -r dead; } < <(just live-substituters)
@@ -30,9 +35,9 @@ nixos-rebuild COMMAND:
     after=$(readlink /run/current-system)
     if [ "$rc" -eq 0 ]; then
       same=""
-      if [ "{{ COMMAND }}" = switch ] && [ "$after" = "$before" ]; then same=", with the system path unchanged"; fi
+      if [ "$cmd" = switch ] && [ "$after" = "$before" ]; then same=", with the system path unchanged"; fi
       {{ record }} step "\`just {{ COMMAND }}\` succeeded in ${took}s$same$skipped" || true
-      if [ "{{ COMMAND }}" = switch ]; then
+      if [ "$cmd" = switch ]; then
         {{ record }} result "The system is on \`$(basename "$after" | cut -c1-7)…\` ($(basename "$after" | cut -d- -f2-))" || true
         # Home Manager's activation already ran it with --fix, but its output
         # only reaches the journal: show what is still wrong here.
@@ -282,8 +287,7 @@ gc:
     fi
     summary=$(grep -a -m1 -oE 'Deleted [0-9]+ store paths, freed [^.]*' <<<"$gcout" | sed 's/^Deleted/deleted/' || true)
     live=""
-    dead=""
-    { read -r live; read -r dead; } < <(just live-substituters)
+    read -r live < <(just live-substituters)
     touch README.md
     if [ -n "$live" ]; then NIX_CONFIG="substituters = $live" nix fmt; else nix fmt; fi
     rc=$?
@@ -293,6 +297,97 @@ gc:
     fi
     freed=$(grep -E 'store paths deleted' README.md | sed 's/ store paths deleted, / paths, /; s/ freed$//' | paste -sd ';' - | sed 's/;/; /g')
     {{ record }} step "\`just gc\`: \`devenv gc\` ${summary:-printed no summary}; the README's garbage collections (user, then root) freed ${freed:-nothing}" || true
+
+# Check what a switch depends on: the pin and hold files, and a newer Nix behind a held store lock
+preflight:
+    #!/usr/bin/env bash
+    set -uo pipefail
+    errors=0
+    err() {
+      echo "preflight: error: $*" >&2
+      errors=$((errors + 1))
+    }
+    # A flake only sees tracked files: an untracked pin or hold file does nothing, silently.
+    check() {
+      local file=$1 filter=$2
+      [ -e "$file" ] || return 0
+      git ls-files --error-unmatch "$file" >/dev/null 2>&1 || err "$file is not tracked, so the flake ignores it: git add $file"
+      jq -e "$filter" "$file" >/dev/null 2>&1 || err "$file is malformed (its format is in CLAUDE.md)"
+    }
+    check nixpkgs-pins.json '(.rev | test("^[0-9a-f]{40}$")) and (.narHash | startswith("sha256-")) and (.packages | type == "object" and length > 0)'
+    check nixpkgs-hold.json '(.rev | test("^[0-9a-f]{40}$")) and (.attr | type == "string") and (.stale | startswith("sha256-"))'
+    if [ "$errors" -gt 0 ]; then exit 1; fi
+    # A newer Nix may bring a store migration, which waits until every other
+    # nix-daemon client disconnects (see "a newer Nix waiting for the store lock" in CLAUDE.md).
+    next=$(nix eval --raw '.#nixosConfigurations.poita.config.nix.package.outPath' 2>/dev/null || true)
+    if [ -n "$next" ] && ! nix-store -q --references /run/current-system/sw | grep -qxF "$next"; then
+      holders=$(sudo lslocks -n -o PID,PATH 2>/dev/null | grep -c big-lock || true)
+      msg="this switch brings a different Nix ($(basename "$next" | cut -d- -f2-)) while $holders processes hold the store lock; if it stalls after copying nixos-rebuild-ng, see the store lock section of CLAUDE.md"
+      echo "preflight: warning: $msg" >&2
+      {{ record }} note "\`just preflight\`: $msg" || true
+    fi
+
+# Lint without changing anything: formatting, dead code, statix, the recipes' shell and the commands' placeholders
+lint:
+    #!/usr/bin/env bash
+    set -uo pipefail
+    failed=()
+    # The flake's own nixpkgs, so the versions match the ones `nix fmt` uses.
+    tool() { nix run --inputs-from . "nixpkgs#$1" -- "${@:2}"; }
+    mapfile -t nixfiles < <(git ls-files '*.nix')
+    tool nixfmt --check "${nixfiles[@]}" || failed+=(nixfmt)
+    tool deadnix --fail --no-lambda-pattern-names --no-lambda-arg "${nixfiles[@]}" || failed+=(deadnix)
+    tool statix check . || failed+=(statix)
+    tmp=$(mktemp -d)
+    trap 'rm -rf "$tmp"' EXIT
+    while read -r name params; do
+      args=()
+      for ((i = 0; i < params; i++)); do args+=(x); done
+      just --dry-run "$name" "${args[@]}" 2>"$tmp/$name.sh"
+    done < <(just --dump --dump-format json | jq -r '.recipes[] | select(.shebang) | "\(.name) \(.parameters | length)"')
+    tool shellcheck -s bash "$tmp"/*.sh || failed+=(shellcheck)
+    # Command placeholders are 0-based: a body that uses $1 but never $0 renders a literal "$1".
+    for body in .claude/commands/*.md; do
+      [ -e "$body" ] || continue
+      # shellcheck disable=SC2016
+      if grep -qE '\$[1-9]' "$body" && ! grep -q '\$0' "$body"; then
+        echo "lint: $body uses \$1 or higher without \$0; the first argument is \$0" >&2
+        failed+=(placeholders)
+      fi
+    done
+    if [ ${#failed[@]} -gt 0 ]; then
+      echo "lint: failed: ${failed[*]}" >&2
+      exit 1
+    fi
+    echo "lint: ok"
+
+# Lint, push main and confirm the remote head matches
+push:
+    #!/usr/bin/env bash
+    set -uo pipefail
+    just lint || exit 1
+    head=$(git rev-parse main)
+    old=$(git ls-remote {{ remote }} refs/heads/main | cut -f1)
+    # Never through a pipe: the pipe's exit status would hide a failed push.
+    git push {{ remote }} main
+    rc=$?
+    if [ "$rc" -ne 0 ]; then
+      {{ record }} step "\`just push\` failed (exit $rc); \`main\` is still at \`${old:0:7}\` on {{ remote }}" || true
+      exit "$rc"
+    fi
+    now=$(git ls-remote {{ remote }} refs/heads/main | cut -f1)
+    if [ "$now" != "$head" ]; then
+      echo "push: {{ remote }} has main at ${now:0:7}, not ${head:0:7}" >&2
+      {{ record }} step "\`just push\` exited 0, but {{ remote }} has \`main\` at \`${now:0:7}\`, not \`${head:0:7}\`" || true
+      exit 1
+    fi
+    if [ "$old" = "$head" ]; then
+      echo "push: nothing to push, {{ remote }} already has ${head:0:7}"
+      {{ record }} step "\`just push\`: nothing to push, {{ remote }} already has \`${head:0:7}\`" || true
+    else
+      echo "push: ${old:0:7}..${head:0:7}, and the remote head matches"
+      {{ record }} step "\`just push\`: \`${old:0:7}..${head:0:7}\` to {{ remote }}, and the remote head matches" || true
+    fi
 
 # Keep a run report for a custom command: new, add, close, render or list (see CLAUDE.md)
 [positional-arguments]

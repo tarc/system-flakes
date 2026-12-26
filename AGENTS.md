@@ -7,7 +7,9 @@ NixOS + Home Manager flake for a single host, `poita` (NixOS-WSL), built on flak
 - `just switch` — rebuild and activate (`sudo nixos-rebuild switch --flake .#poita`).
 - `just update` — update `flake.lock`.
 - `just fmt` / `nix fmt` — treefmt (nixfmt, deadnix, mdformat, just, mdsh).
-- No test suite; verification is a successful build/switch.
+- `just lint` — the same Nix checks plus statix and shellcheck, changing nothing.
+- `just push` — lint, push `main`, confirm the remote head.
+- No test suite; verification is `just lint` and a successful build/switch.
 
 ## Structure
 

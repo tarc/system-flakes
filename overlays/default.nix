@@ -10,6 +10,35 @@ let
   jfrog-boost = callPackage ../packages/jfrog-boost/package.nix { inherit systemFlakes; };
 in
 {
+  # devenv links whatever `pkgs.libghostty-vt` is, and a revision other than
+  # the one its vendored libghostty-vt-sys expects builds fine but crashes the
+  # interactive shell (see "Keeping `libghostty-vt` in sync with devenv" in
+  # CLAUDE.md). Fail the system build instead.
+  system.checks = [
+    (pkgs.runCommand "devenv-ghostty-pin"
+      {
+        inherit (devenv) cargoDeps;
+        pinned = inputs.ghostty.rev;
+      }
+      ''
+        build=$(find -L "$cargoDeps" -path '*libghostty-vt-sys*' -name build.rs | head -n 1)
+        want=""
+        if [ -n "$build" ]; then
+          want=$(sed -n 's/^const GHOSTTY_COMMIT: &str = "\(.*\)";$/\1/p' "$build")
+        fi
+        if [ -z "$want" ]; then
+          echo "devenv-ghostty-pin: no GHOSTTY_COMMIT found in devenv's vendored libghostty-vt-sys; update this check" >&2
+          exit 1
+        fi
+        if [ "$want" != "$pinned" ]; then
+          echo "devenv-ghostty-pin: devenv needs Ghostty $want, but the ghostty input in flake.nix is $pinned; run /sync-devenv-ghostty" >&2
+          exit 1
+        fi
+        echo "$want" > $out
+      ''
+    )
+  ];
+
   nixpkgs = {
     overlays = [
       (final: prev: {

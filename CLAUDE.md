@@ -9,6 +9,9 @@ A single Nix flake providing NixOS + Home Manager configuration for the host `po
 ## Commands
 
 - `just switch` — rebuild and activate the NixOS system (`sudo nixos-rebuild switch --flake .#poita`). Requires sudo. Like `just boot`, it leaves out configured substituters that don't answer (`just live-substituters` probes them), since a dead one costs a timeout on every path no other cache has.
+- `just preflight` — what `just switch` and `just boot` run first: it fails when `nixpkgs-pins.json` or `nixpkgs-hold.json` is untracked or malformed, and warns when the switch brings a different Nix while other processes hold the store lock.
+- `just lint` — checks without changing anything: `nixfmt`, `deadnix`, `statix` (`statix.toml`), `shellcheck` over the recipes, and that no command body uses `$1` without `$0` (placeholders are 0-based). Unlike `nix fmt`, it runs no embedded command.
+- `just push` — runs `just lint`, pushes `main` to `origin`, returns the push's exit code and confirms that the remote head matches (`just remote=<url> push` for another remote).
 - `just gc` — `devenv gc --no-tui`, then `nix fmt` with a touched `README.md`, whose embedded commands collect the system's garbage (what `/gc` runs).
 - `just boot` — same, but only takes effect on next boot.
 - `just update` — `nix flake update --flake .` (updates `flake.lock`).
@@ -22,7 +25,7 @@ A single Nix flake providing NixOS + Home Manager configuration for the host `po
 - `just` (no args) — lists all recipes.
 - `flake-archive | cachix-cache push` — push the current flake inputs' closure to the Cachix cache.
 
-There is no test suite; correctness is checked by `just switch` actually building/activating.
+There is no test suite; correctness is checked by `just switch` actually building/activating, plus `just lint` and the build checks in `system.checks` (`overlays/default.nix`).
 
 `just` comes from this repo's devenv shell (`devenv.nix`), not the system profile. An interactive shell gets it from the devenv zsh hook, and Claude Code started from such a terminal in the repo inherits that environment (`DEVENV_ROOT` set, `just` on `PATH`), so its Bash tool can run `just switch` directly. If `command -v just` finds nothing (Claude Code started elsewhere, e.g. from another directory or an IDE), run `devenv shell -- just switch` from the repo root instead.
 
@@ -131,13 +134,13 @@ A hold keeps all of nixpkgs back. A pin keeps back single packages instead, whil
 }
 ```
 
-Pins come off on their own: right after `just update`, `/upgrade-system` runs `just pin-status`, which checks whether cache.nixos.org has each package's build for the newest nixpkgs, without building anything. It runs before a hold can put the lock back, and it keeps every pin when the lock is the pinned revision itself. It drops the entries reported `releasable`, removes the file once it's empty, and logs every pin it keeps or drops in the run report and the commit body. Adding a pin is a manual decision: add the entry, then `git add` the file, since a flake only sees tracked files.
+Pins come off on their own: right after `just update`, `/upgrade-system` runs `just pin-status`, which checks whether cache.nixos.org has each package's build for the newest nixpkgs, without building anything. It runs before a hold can put the lock back, and it keeps every pin when the lock is the pinned revision itself. It drops the entries reported `releasable`, removes the file once it's empty, and logs every pin it keeps or drops in the run report and the commit body. Adding a pin is a manual decision: add the entry, then `git add` the file, since a flake only sees tracked files. `just preflight` fails the switch when the file is untracked or malformed.
 
 ## Keeping `libghostty-vt` in sync with devenv
 
 `packages/devenv/package.nix` builds `devenv` with Cargo's `pkg-config` feature for its native VT library, `libghostty-vt`, rather than building it from source. That means the actual native library linked in is whatever `pkgs.libghostty-vt` resolves to — and nixpkgs' own `libghostty-vt` package lags devenv's `Cargo.lock` badly (the library is pre-1.0 with no ABI stability, and devenv bumps it often).
 
-A mismatched revision **builds successfully** but crashes devenv's interactive shell at runtime instead of failing to compile (observed: `Shell session error / terminal error during VT creation (WxH): invalid value`, with the terminal size itself perfectly valid) — there's no automatic signal that the versions have drifted, so this is easy to reintroduce.
+A mismatched revision **builds successfully** but crashes devenv's interactive shell at runtime instead of failing to compile (observed: `Shell session error / terminal error during VT creation (WxH): invalid value`, with the terminal size itself perfectly valid) — so the build checks it: the `devenv-ghostty-pin` entry of `system.checks` (`overlays/default.nix`) reads `GHOSTTY_COMMIT` from devenv's vendored `libghostty-vt-sys` and fails `just switch` when the `ghostty` input is on another revision. It also fails when it can't find that constant, so it can't pass by looking in the wrong place.
 
 **Verifying a fix/removal of this override requires an actual interactive shell session** (e.g. `cd` into a directory that auto-activates `devenv` via direnv, in a real terminal) — a non-interactive smoke test like `devenv shell -- echo ok` does **not** reproduce the crash, because it never allocates a real interactive VT the way an attached terminal does. This was tried once (removing the override on the theory nixpkgs had caught up, "verified" with `devenv shell -- echo ...`) and shipped a broken interactive shell to production before being caught and reverted — a clean `just switch` plus a non-interactive smoke test are both necessary but not sufficient here.
 
@@ -180,6 +183,8 @@ Do not attempt to fix this by changing permissions/ownership on `/run/current-sy
 ## Known environment gotcha: a newer Nix waiting for the store lock
 
 A `just switch` that brings a newer Nix can hang without any error: the log stops after `copying path '…-nixos-rebuild-ng-…'`, and `nix-instantiate --find-file nixos-system` sits at 0% CPU. nixos-rebuild-ng re-execs into the new configuration's own nixos-rebuild, whose Nix runs as root and opens the store directly. When that Nix brings a store database migration, it first waits for an exclusive lock on `/nix/var/nix/db/big-lock`. Nix 2.34.9 → 2.35.6 brought `20260309-drop-redundant-indexreferrer`, and the switch waited 6.5 hours on 2026-11-12. Every nix-daemon worker holds that lock shared for as long as its client stays connected. The workers of `devenv shell` and `devenv mcp` stay connected for the whole session, so the wait never ends. `/nix/var/nix/db/schema` doesn't change; migrations are rows of the database's `SchemaMigrations` table.
+
+`just preflight` warns before such a switch: it compares the new configuration's Nix with the running system's, and counts the processes holding the lock.
 
 To check:
 

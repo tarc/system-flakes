@@ -173,8 +173,8 @@ in
         ${runReport "--root upgrade-all-then-push"}
         1. Run the custom command `/update-devenv` and let it finish completely: its last `just switch` has succeeded and any `cargoHash` fix is committed. If it fails, stop and report, without running the next steps or pushing
         2. Run the custom command `/upgrade-system`. If it finishes early because nothing changed, still go on to step 3, so the commits from step 1 get pushed. If it fails, stop and report without pushing. A nixpkgs hold isn't a failure: push what it committed
-        3. If `git status -sb` shows `main` ahead of `origin/main`, run `git push origin main` on its own, never piped through `tail`, `head` or `grep` (the pipe's exit status would hide a failed push), and check its exit code. Then confirm that `git ls-remote origin main` matches `git rev-parse HEAD`
-        4. Add a `step` for the push (`<old>..<new>`, or nothing to push) and the `headline`: the outcome, the pushed head and the tree state, naming any pending edits under `home-modules/claude/` (they stay uncommitted, as `/upgrade-system` leaves them). `just report close` then prints the whole report, which already holds the sub-commands' reports, any nixpkgs hold and any interactive-shell check: relay it
+        3. Run `just push` on its own and check its exit code. It lints the tree, pushes `main`, confirms that the remote head matches and records the push as a `step`. If the lint fails, fix what it names, commit that separately and run it again
+        4. Add the `headline`: the outcome, the pushed head and the tree state, naming any pending edits under `home-modules/claude/` (they stay uncommitted, as `/upgrade-system` leaves them). `just report close` then prints the whole report, which already holds the sub-commands' reports, any nixpkgs hold and any interactive-shell check: relay it
       '';
 
       gc = ''
@@ -196,6 +196,7 @@ in
             boostPackage
             devenvPackage
             nixpkgsHold
+            "nixpkgs-pins.json"
             "flake.nix"
           ];
         };
