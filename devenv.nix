@@ -58,20 +58,17 @@ in
     };
     commands = {
       update-devenv-version = ''
-        In @${devenvPackage} bump the version, and update the hash in the `src = fetchFromGitHub` call if necessary.
+        Move @${devenvPackage} to upstream's main, or rebase the fork branch it is overridden with.
 
         1. Check whether `src = fetchFromGitHub` in @${devenvPackage} has `owner = "tarc"` and `repo = "devenv"` — this is an overridden scenario (a fork branch pinned in place of upstream cachix/devenv, typically with a comment above `src` linking to a cachix/devenv PR, and a comment on the `rev` line naming the branch). If it's not overridden (owner/repo are anything else), skip straight to step 7.
         2. In the overridden scenario, look for the branch in ${devenvFork} that `src`'s `rev` belongs to: run `git ls-remote ${devenvFork} | grep <rev>` to find a live branch whose tip is exactly that commit.
         3. If step 2 finds nothing (e.g. the branch was deleted after merging), fall back to the PR referenced in the comment above `src` (e.g. `https://github.com/cachix/devenv/pull/<number>`): run `curl -fsSL "https://api.github.com/repos/cachix/devenv/pulls/<number>" | jq -r '.head.ref, .merged'` to recover the branch name and merge status directly, even though the PR may already be closed.
         4. Decide, based on steps 2-3: the override is FINISHED if the PR is merged (or the branch is gone and the PR shows merged) — go to step 5. Otherwise it's still PENDING — go to step 6.
         5. [FINISHED] Revert the override: set `owner = "cachix"` in @${devenvPackage} and remove the comment block above `src`. Do not commit yet and do not stop — continue to step 7, so the normal flow below still runs this same pass and actually advances `rev`/`hash` to upstream's current HEAD (don't leave `rev` stale at whatever commit the override happened to be pinned to).
-        6. [PENDING] Run the custom command `/rebase-devenv-branch <branch>` (the branch name from step 2 or 3) to rebase it onto cachix/devenv's main, then run `git ls-remote ${devenvFork} "refs/heads/<branch-or-its-rebase-devenv-branch--temp-variant>"` to get the new HEAD commit and `nix flake metadata "github:tarc/devenv/<new-rev>" --json | jq '.locked.narHash'` to get its hash. Update `rev`/`hash` in @${devenvPackage} to these new values (`owner`/`repo` stay "tarc"/"devenv"; update the branch-name comment on `rev` too if `rebase-devenv-branch` created a new branch). Commit, then STOP — steps 7-12 below only apply to the non-overridden case and must not run this pass.
+        6. [PENDING] Run the custom command `/rebase-devenv-branch <branch>` (the branch name from step 2 or 3) to rebase it onto cachix/devenv's main, then run `git ls-remote ${devenvFork} "refs/heads/<branch-or-its-rebase-devenv-branch--temp-variant>"` to get the new HEAD commit and `nix flake metadata "github:tarc/devenv/<new-rev>" --json | jq '.locked.narHash'` to get its hash. Update `rev`/`hash` in @${devenvPackage} to these new values (`owner`/`repo` stay "tarc"/"devenv"; update the branch-name comment on `rev` too if `rebase-devenv-branch` created a new branch). Commit, then STOP — steps 7-9 below only apply to the non-overridden case and must not run this pass.
         7. Remove any stale `-temp` branches left on ${devenvFork}: run `git ls-remote --heads ${devenvFork} '*-temp'` and delete each match with `git push ${devenvFork} --delete refs/heads/<branch>`. These are always disposable rebase-devenv-branch working copies, so it's safe to remove all of them here — this step only runs in the non-overridden tail (step 1 skipped here, or step 5's revert fell through to here), never during step 6's pending path, so it never touches a branch that's still actively pinned as `src`. This covers both a `-temp` branch left over from the override just reverted in step 5, and any that accumulated during ordinary (never-overridden) runs.
-        8. Run `curl -fsSLI -o /dev/null -w '%{url_effective}' "https://github.com/cachix/devenv/releases/latest" | sed 's#.*/tag/v##'` to get the latest released version, used only as a human-readable version label (this does NOT pin `src` — see step 10)
-        9. Update the version in @${devenvPackage} (it's in the let binding, the `version` variable) to the latest released version, if necessary
-        10. Run `nix flake metadata github:cachix/devenv --json | jq '.locked | .rev, .narHash'` to get, respectively, the latest commit and NAR hash of devenv's default branch — `src` intentionally tracks the rolling main branch, not the release tag from step 8
-        11. Use these values to update devenv's rev and hash in the `src = fetchFromGitHub` call of @${devenvPackage}, if necessary
-        12. Commit the changes if the version or hash was updated (this includes any revert from step 5)
+        8. Run `just bump-devenv`. From one upstream commit it moves the version label, `src` (`rev` and `hash`), the nix pin, the `ghostty` input (`flake.nix` and `flake.lock`) and `cargoHash`, which it gets by building only devenv's vendored dependencies. It commits nothing, and `status: current` means nothing moved. If it fails, stop and report: it leaves the files as far as it got
+        9. If step 8 printed `status: updated`, or step 5 reverted an override, commit @${devenvPackage}, `flake.nix` and `flake.lock`, staged by explicit path, as one commit
       '';
 
       update-devenv-nix = ''
@@ -110,9 +107,9 @@ in
 
         ${runReport "update-devenv"}
         1. Run `just devenv-pins`. If it prints `status: current`, devenv, its nix pin and Ghostty are all up to date: report that and skip to step 5. Any other result, including a failed check, means go on to step 2
-        2. Run the custom command `/update-devenv-version` to update @${devenvPackage}
-        3. Run the custom command `/update-devenv-nix` to update the nix source in @${devenvPackage}
-        4. Run the custom command `/sync-devenv-ghostty` to keep the `ghostty` input of @flake.nix on the revision this devenv commit requires
+        2. Run the custom command `/update-devenv-version` to update @${devenvPackage}. If `owner` in step 1 was `cachix`, or the command reverted a finished fork override, its `just bump-devenv` has already moved the nix pin, the Ghostty input and `cargoHash` too: skip to step 5
+        3. Only while `src` stays on the fork: run the custom command `/update-devenv-nix` to update the nix source in @${devenvPackage}
+        4. Only while `src` stays on the fork: run the custom command `/sync-devenv-ghostty` to keep the `ghostty` input of @flake.nix on the revision this devenv commit requires
         5. Run `just libgit2-override`. If it prints `removable`, delete `inherit libgit2;`, the comment above it and the `libgit2` argument from @${devenvPackage} (see "The libgit2 override of devenv's Nix" in `CLAUDE.md`), and commit that. `needed` and `none` mean there is nothing to do
         6. Run `just switch` to switch to the updated configuration — always run this, even if steps 1-5 made no changes: whether a previous @${devenvPackage} update was ever actually switched isn't reliably knowable, and `just switch` is cheap (Nix reuses already-built store paths) when nothing changed
         7. If the switch fails because devenv's Nix doesn't compile after step 5 removed the override, put the override back, switch again and add a `note`. If it fails on a cargoHash staleness issue (see the two failure shapes documented in @NIX-HASH-RECIPES.md — one of them reports no ready-to-use hash), update `cargoHash` in @${devenvPackage} setting it to the empty string: `cargoHash = "";`, but only if the failure hasn't already reported a ready `got: sha256-...` value, in which case skip the next step and use that value directly in the step after
@@ -121,7 +118,7 @@ in
         10. Run `just switch` again to switch to the updated configuration
         11. Commit the changes if the switch succeeds and the cargo hash is updated
 
-        What to report: `just devenv-pins`, `just libgit2-override` and `just switch` record their own outcomes, the switch also the system path as `result`. Add a `step` for each sub-command that ran (its commit as `<sha>: <what>`, or that nothing changed) and for any `cargoHash` fix; an `open` item for the interactive-shell check when `/sync-devenv-ghostty` moved the Ghostty pin; a `note` for anything that ran for the first time or behaved unexpectedly; and last the `headline`
+        What to report: `just devenv-pins`, `just bump-devenv`, `just libgit2-override` and `just switch` record their own outcomes, the switch also the system path as `result`. Add a `step` for each commit (`<sha>: <what>`), for each fork sub-command that ran, and for any `cargoHash` fix; an `open` item for the interactive-shell check when the Ghostty pin moved (`ghostty` in the `moved:` list of `just bump-devenv`, or `/sync-devenv-ghostty` on the fork); a `note` for anything that ran for the first time or behaved unexpectedly; and last the `headline`
       '';
 
       rebase-devenv-branch = ''
@@ -141,12 +138,8 @@ in
       update-boost = ''
         In @${boostPackage} bump the version, and update the hash in the fetchurl call if necessary.
 
-        1. Run `curl -fsSLI -o /dev/null -w '%{url_effective}' "https://github.com/jfrog/boost/releases/latest" | sed 's#.*/tag/##'` to get the latest version and decide if it needs to be updated
-        2. If the latest version is different from the current version, download it per the fetchurl recipe in @NIX-HASH-RECIPES.md: `wget -O /tmp/boost-<os>-<arch'>.tar.gz https://github.com/jfrog/boost/releases/download/v<version>/boost-<os>-<arch'>.tar.gz`, substituting variables according to @${boostPackage}, don't extract the compressed file
-        3. Compute the hash with `nix hash file /tmp/boost-<os>-<arch'>.tar.gz`
-        4. Update the version and hash in @${boostPackage}
-        5. Remove the downloaded tarball: `rm -f /tmp/boost-<os>-<arch'>.tar.gz`
-        6. Commit the changes if the version or hash was updated
+        1. Run `just bump-boost`. It compares `version` with the latest release and, for a newer one, downloads the asset into a fresh temporary directory, hashes it and updates `version` and `hash`. It commits nothing
+        2. If it printed `status: updated`, commit @${boostPackage}
       '';
 
       upgrade-system = ''
@@ -164,7 +157,7 @@ in
         9. Run the custom command `/gc` to garbage-collect the devenv store and format README.md
         10. Commit only the changes made by the previous steps (`flake.lock`, `${dirOf boostPackage}/`, `README.md`, and `${nixpkgsHold}` and `nixpkgs-pins.json` unless a `git rm` already staged their removal); stage them by explicit path (never `git add -A`, `git add .` or `git commit -a`) and leave pending edits under `home-modules/claude/` for a separate commit. If this run started, kept or released a hold, or dropped a pin, say so in the commit body
 
-        What to report: `just update`, `just hold-status`, `just pin-status`, `just update-held`, `just switch` and `just gc` record their own outcomes, including the nixpkgs log of a hold still in effect, the pins log and the system path. When you drop a pin, add a `status:Pins` of `pin released`. Add a `step` for the boost check (its commit as `<sha>: <what>`, or no change), for `boost init` when it runs, and for the commit; for a new hold, a `status:Nixpkgs` of `new hold` and `log:Nixpkgs` items with the held revision, the failing derivation and its `got` hash; after a release, a `status:Nixpkgs` of `hold released` and a `log:Nixpkgs` item with the hold's `since` and the new nixpkgs revision; a `note` for anything that ran for the first time, and for measurements worth comparing across runs; an `open` item for what remains; and last the `headline`
+        What to report: `just bump-boost`, `just update`, `just hold-status`, `just pin-status`, `just update-held`, `just switch` and `just gc` record their own outcomes, including the nixpkgs log of a hold still in effect, the pins log and the system path. When you drop a pin, add a `status:Pins` of `pin released`. Add a `step` for a boost commit (`<sha>: <what>`), for `boost init` when it runs, and for the commit; for a new hold, a `status:Nixpkgs` of `new hold` and `log:Nixpkgs` items with the held revision, the failing derivation and its `got` hash; after a release, a `status:Nixpkgs` of `hold released` and a `log:Nixpkgs` item with the hold's `since` and the new nixpkgs revision; a `note` for anything that ran for the first time, and for measurements worth comparing across runs; an `open` item for what remains; and last the `headline`
       '';
 
       upgrade-all-then-push = ''
@@ -207,7 +200,6 @@ in
             "git:*"
             "sudo:nixos-rebuild"
             "/run/wrappers/bin/sudo:nixos-rebuild"
-            "rm -f:/tmp/boost-linux-amd64.tar.gz"
             "rm -rf:${devenvRebaseDir}"
             "boost:*"
             "curl -fsSLI:*"

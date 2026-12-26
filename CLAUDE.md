@@ -19,6 +19,7 @@ A single Nix flake providing NixOS + Home Manager configuration for the host `po
 - `just pin-status` — for each package pinned to an older nixpkgs, whether its pin can go (see "Pinning packages to an older nixpkgs" below).
 - `just boost-status` — `current` or `stale`: whether the boost integrations match the packaged version.
 - `just devenv-pins` — compares the devenv, nix and Ghostty pins with upstream, ending with `status: current` or `status: stale`. `/update-devenv` uses it to skip its sub-commands when nothing moved.
+- `just bump-boost`, `just bump-devenv` — move `packages/jfrog-boost` to its latest release, and `packages/devenv` to upstream's main (version label, `src`, nix pin, Ghostty input and `cargoHash` from one commit). Both only edit files and end with a `status:` line; `/update-boost` and `/update-devenv-version` run them and commit.
 - `just libgit2-override` — `none`, `needed` or `removable`: whether devenv's Nix fork still needs libgit2 1.x (see "The libgit2 override of devenv's Nix" below).
 - `just report new|add|close|render|list` — the run reports of the main custom commands (see "Run reports" below).
 - `just fmt` / `nix fmt` — run `treefmt` (nixfmt, deadnix, mdformat, just, mdsh) over the tree. **Warning:** `mdsh` executes shell commands embedded in `README.md` and rewrites their output in place — running `nix fmt` can trigger real commands (e.g. `nix-collect-garbage`).
@@ -40,23 +41,19 @@ There is no test suite; correctness is checked by `just switch` actually buildin
 - **`home-modules/claude-code.nix`** + **`home-modules/claude/`** — the user's global `~/.claude/CLAUDE.md` and their own skills (every directory under `home-modules/claude/skills/`, such as `ci-local` and `gh-tracker`). Linked with `config.lib.file.mkOutOfStoreSymlink` into *this working copy*, not the store, because they are edited at runtime (`notes.json`, `stack.json`, `CLAUDE.md`): edits land as uncommitted changes here, links break if the checkout moves from `~/projects/system-flakes`, and a NixOS rollback does not restore their content (git does). Deliberately unmanaged: `settings.json` (Claude Code writes it, so it stays a plain file; see below), `rules/` (`boost init` writes it), `scripts/`, `gsd-core/` and `gsd-*` skills (GSD installer), `synced/`, and runtime state. `programs.claude-code` is not used, to avoid a second `claude-code` package and a read-only `settings.json`. Instead, the module's `claude.settings` option (set in `home-configurations/tarci.nix`) lists the keys held at fixed values, such as `autoCompactWindow`. Its `claude-settings-check` checks this paragraph's rules: `settings.json` is a plain file of valid JSON that holds the pinned values, no per-model `modelSettings` entry overrides a pinned top-level key (a warning, since `/autocompact` saves there), and each link resolves into this working copy. Home Manager's activation runs it with `--fix`, which merges only the pinned keys back in, without failing activation. Its output goes only to the journal (`journalctl -u home-manager-tarci`), so `just switch` runs the check again, prints what's still wrong, and adds it to an open run report. `home-modules/claude/**` is excluded from `treefmt` in `flake.nix`: `mdformat` rewrites `SKILL.md` YAML frontmatter into thematic breaks, which breaks the live skills immediately.
 - **`home-modules/`** — shared home-manager modules (bat, clipboard, direnv, weechat, zsh, etc.), auto-imported.
 - **`overlays/`** — package overrides/additions, applied both to the system (`overlays/default.nix`) and, redundantly, inside `flake.nix`'s `perSystem.pkgs` for `mdsh`. Notable: `jfrog-boost` and `devenv` are packaged from `packages/` and exposed as overlay outputs; `mdsh` is overridden to a fork (`tarc/mdsh`) pinned by rev; `libghostty-vt` is overridden to build from the `ghostty` flake input (see below) instead of nixpkgs. `overlays/default.nix` receives `inputs` (in addition to `pkgs`/`systemFlakes`) via `ezConfigs.globalArgs`, so an overlay there can reference flake inputs directly — most standalone files under `overlays/` ignore it (`{ ... }:`) since they don't need it.
-- **`packages/`** — custom package derivations not in nixpkgs: `jfrog-boost` (fetches a prebuilt release binary — version/hash must be bumped manually, see below), `devenv`.
+- **`packages/`** — custom package derivations not in nixpkgs: `jfrog-boost` (fetches a prebuilt release binary — `just bump-boost` moves its version and hash, see below), `devenv`.
 - **`lib/`** — small shared helpers exposed as `systemFlakes` (`flake.lib.systemFlakes`), threaded into all modules via `ezConfigs.globalArgs`. `lib/constants.nix` holds cross-cutting constants; `maintainers/maintainer-list.nix` holds the nixpkgs-style maintainer entries referenced from package `meta.maintainers`.
 - **`devenv.nix`** — devenv-based dev shell for *this repo* (not the built system). Defines the custom slash commands (`/upgrade-all-then-push`, `/upgrade-system`, `/update-devenv`, `/update-boost`, ...; `opencode.commands` reuses `claude.code.commands` whole, so a new command reaches both runtimes, symlinked into `.claude/commands/` and `.opencode/commands/` at shell entry) and Claude Code's own permission rules for this repo — edit the command bodies here, not in `.claude/commands/`, which are generated symlinks.
 
 ## Recomputing fetcher hashes
 
-@NIX-HASH-RECIPES.md documents the recipe for recomputing a fetcher's content hash (`hash`, `cargoHash`, ...) whenever its identity attribute (`rev`, `url`, `version`) changes — used by the `update-boost`, `update-devenv-version`, `update-devenv-nix`, `update-devenv`, and `rebase-devenv-branch` custom commands defined in `devenv.nix`.
+@NIX-HASH-RECIPES.md documents the recipe for recomputing a fetcher's content hash (`hash`, `cargoHash`, ...) whenever its identity attribute (`rev`, `url`, `version`) changes — used by `just bump-boost`, `just bump-devenv`, and the `update-devenv-version`, `update-devenv-nix`, `update-devenv` and `rebase-devenv-branch` custom commands defined in `devenv.nix`.
 
 ## Updating `jfrog-boost`
 
-`packages/jfrog-boost/package.nix` fetches a prebuilt GitHub release tarball, so version bumps aren't automatic:
+`packages/jfrog-boost/package.nix` fetches a prebuilt GitHub release tarball, so its `hash` has to move with its `version`. `just bump-boost` does both: it reads the latest release, downloads the matching `boost-<os>-<arch>.tar.gz` into a fresh temporary directory and hashes it with `nix hash file`.
 
-1. Check the latest release: `curl -fsSLI -o /dev/null -w '%{url_effective}' "https://github.com/jfrog/boost/releases/latest" | sed 's#.*/tag/##'`.
-1. If newer than `version` in the package, `wget` the matching `boost-<os>-<arch>.tar.gz` asset and hash it with `nix hash file`.
-1. Update `version` and `hash` in the derivation.
-
-This is exactly what the `/update-boost` slash command automates, and `/upgrade-system` chains it with `just update` → `just switch` → (`boost init` if `just boost-status` prints `stale`) → `/gc` (`just gc`) → commit. `/upgrade-all-then-push` runs `/update-devenv`, then `/upgrade-system`, then pushes.
+`/update-boost` runs it and commits, and `/upgrade-system` chains that with `just update` → `just switch` → (`boost init` if `just boost-status` prints `stale`) → `/gc` (`just gc`) → commit. `/upgrade-all-then-push` runs `/update-devenv`, then `/upgrade-system`, then `just push`.
 
 ## Run reports
 
@@ -67,7 +64,7 @@ This is exactly what the `/update-boost` slash command automates, and `/upgrade-
 - `just report close` closes the innermost report. For an outermost report it prints the rendered report and saves it as `.md` next to the JSON: relay that as the final message, editing only for flow. Inside a parent it prints `nested`, and the parent's report will include it. If nothing called the command, the parent is left over from an interrupted run: run the `just report render` that `close` names, and relay that.
 - `just report render [file]` renders a report (by default the latest outermost one), and `just report list [count]` lists recent reports.
 
-Recipes record their own outcome while a report is open (`add --if-open`, which skips a stale report): `just switch` and `just boot` (outcome, time, skipped substituters, and for a switch the system path as `result`), `just update`, `just update-held`, `just hold-status` (the nixpkgs log of a hold still in effect, with the fix distance when the hold has a `fix`), `just pin-status` (the pins log), `just devenv-pins`, `just libgit2-override` and `just gc`. Don't repeat what they record: add what needs judgment, such as commits, holds that start or end, notes, open items and the headline.
+Recipes record their own outcome while a report is open (`add --if-open`, which skips a stale report): `just switch` and `just boot` (outcome, time, skipped substituters, and for a switch the system path as `result`), `just update`, `just update-held`, `just hold-status` (the nixpkgs log of a hold still in effect, with the fix distance when the hold has a `fix`), `just pin-status` (the pins log), `just devenv-pins`, `just bump-boost`, `just bump-devenv`, `just libgit2-override`, `just preflight` (its warning), `just push` and `just gc`. Don't repeat what they record: add what needs judgment, such as commits, holds that start or end, notes, open items and the headline.
 
 Write each entry so it reads on its own, since it can end up nested under a parent's step. The rendered template:
 
@@ -149,7 +146,7 @@ A mismatched revision **builds successfully** but crashes devenv's interactive s
 1. Check whether the required commit moved: either the `GHOSTTY_COMMIT` constant in `crates/libghostty-vt-sys/build.rs` of the `libghostty-rs` repo devenv vendors, or more directly devenv's own `flake.nix`, which pins the same `ghostty` input for the same reason (see its comment there: "Keep this in sync with the Ghostty revision pinned by libghostty-rs").
 1. If it moved, update the `ghostty` input's URL in this repo's `flake.nix` to match, before running `just update`.
 
-The `/sync-devenv-ghostty` command does both steps, reading the pin from the exact devenv commit `src` builds (the fork's commit when `src` is overridden), and `/update-devenv` runs it before switching whenever `just devenv-pins` reports that something moved. It still can't check the interactive shell for you.
+`just bump-devenv` does both steps while `src` follows upstream, moving the input in the same pass as `src`. For a fork override, `/sync-devenv-ghostty` does them, reading the pin from the fork commit `src` builds. Neither can check the interactive shell for you.
 
 ## The libgit2 override of devenv's Nix
 

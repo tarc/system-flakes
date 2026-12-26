@@ -6,6 +6,9 @@ record := "node scripts/run-report.mjs add --if-open"
 # Where `just push` pushes main
 remote := "origin"
 
+# The devenv flake `just bump-devenv` moves to
+devenv_ref := "github:cachix/devenv"
+
 default:
     @just --list
 
@@ -252,6 +255,140 @@ devenv-pins:
       {{ record }} step "\`just devenv-pins\`: devenv \`${rev:0:7}\`, its nix $nix_version and Ghostty \`${ghostty:0:7}\` are all current, so the sub-commands were skipped" || true
     else
       {{ record }} step "\`just devenv-pins\`: stale (${moved[*]}), so the sub-commands run" || true
+    fi
+
+# Move jfrog-boost to its latest release (version and hash), ending with `status: current` or `status: updated`; commits nothing
+bump-boost:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    pkg=packages/jfrog-boost/package.nix
+    current=$(sed -n 's/^  version = "\(.*\)";$/\1/p' "$pkg")
+    latest=$(curl -fsSLI -o /dev/null -w '%{url_effective}' https://github.com/jfrog/boost/releases/latest)
+    version=${latest##*/tag/v}
+    if ! [[ $version =~ ^[0-9]+(\.[0-9]+)+$ ]]; then
+      echo "bump-boost: no release version in '$latest'" >&2
+      exit 1
+    fi
+    if [ "$version" = "$current" ]; then
+      echo "status: current"
+      {{ record }} step "\`just bump-boost\`: no change, $current is the latest" || true
+      exit 0
+    fi
+    # The asset name, as the package derives it from the system.
+    system=$(nix eval --impure --raw --expr builtins.currentSystem)
+    arch=${system%%-*}
+    os=${system#*-}
+    case "$arch" in
+      x86_64) arch=amd64 ;;
+      aarch64) arch=arm64 ;;
+    esac
+    # A fresh directory, so a leftover download can never be hashed instead (see NIX-HASH-RECIPES.md).
+    tmp=$(mktemp -d)
+    trap 'rm -rf "$tmp"' EXIT
+    curl -fsSL -o "$tmp/boost.tar.gz" "https://github.com/jfrog/boost/releases/download/v$version/boost-$os-$arch.tar.gz"
+    hash=$(nix hash file "$tmp/boost.tar.gz")
+    sed -i -e "s|^  version = \".*\";|  version = \"$version\";|" -e "s|^    hash = \"sha256-.*\";|    hash = \"$hash\";|" "$pkg"
+    echo "version      $current -> $version"
+    echo "hash         $hash"
+    echo "status: updated"
+    {{ record }} step "\`just bump-boost\`: jfrog-boost $current to $version" || true
+
+# Move the devenv package to upstream main: version, src, nix pin, Ghostty input and cargoHash, ending with `status: current`, `updated` or `overridden`; commits nothing
+bump-devenv:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    pkg=packages/devenv/package.nix
+    field() { sed -n "s/^ *$1 = \"\(.*\)\";.*/\1/p"; }
+    src=$(grep -A4 '^  src = fetchFromGitHub' "$pkg")
+    owner=$(field owner <<<"$src")
+    if [ "$owner" != cachix ]; then
+      echo "bump-devenv: src points at $owner/devenv, a fork override: follow /update-devenv-version" >&2
+      echo "status: overridden"
+      exit 0
+    fi
+    old_version=$(field version <"$pkg")
+    old_rev=$(field rev <<<"$src")
+    old_nix_version=$(field devenvNixVersion <"$pkg")
+    old_nix_rev=$(field devenvNixRev <"$pkg")
+    old_cargo=$(field cargoHash <"$pkg")
+    old_ghostty=$(jq -er '.nodes.ghostty.locked.rev' flake.lock)
+
+    # The release is only a label: src follows main.
+    latest=$(curl -fsSLI -o /dev/null -w '%{url_effective}' https://github.com/cachix/devenv/releases/latest)
+    version=${latest##*/tag/v}
+    if ! [[ $version =~ ^[0-9]+(\.[0-9]+)+$ ]]; then
+      echo "bump-devenv: no release version in '$latest'" >&2
+      exit 1
+    fi
+    # One query, so src and the pins it carries all come from the same commit.
+    meta=$(nix flake metadata "{{ devenv_ref }}" --json)
+    rev=$(jq -er '.locked.rev' <<<"$meta")
+    hash=$(jq -er '.locked.narHash' <<<"$meta")
+    nix_version=$(jq -er '.locks.nodes.nix.original.ref' <<<"$meta" | sed 's/^devenv-//')
+    nix_rev=$(jq -er '.locks.nodes.nix.locked.rev' <<<"$meta")
+    nix_hash=$(jq -er '.locks.nodes.nix.locked.narHash' <<<"$meta")
+    ghostty=$(jq -er '.locks.nodes.ghostty.locked.rev' <<<"$meta")
+
+    sed -i \
+      -e "s|^  version = \".*\";|  version = \"$version\";|" \
+      -e "s|^  devenvNixVersion = \".*\";|  devenvNixVersion = \"$nix_version\";|" \
+      -e "s|^  devenvNixRev = \".*\";|  devenvNixRev = \"$nix_rev\";|" \
+      -e "/^  devenvNixSrc = fetchFromGitHub {/,/^  };/ s|hash = \".*\";|hash = \"$nix_hash\";|" \
+      -e "/^  src = fetchFromGitHub {/,/^  };/ { s|rev = \".*\";|rev = \"$rev\";|; s|hash = \".*\";|hash = \"$hash\";|; }" \
+      "$pkg"
+
+    if [ "$ghostty" != "$old_ghostty" ]; then
+      sed -i "s|^    ghostty.url = \".*\";|    ghostty.url = \"github:ghostty-org/ghostty/$ghostty\";|" flake.nix
+      nix flake update ghostty
+      if [ "$(jq -r '.nodes.ghostty.locked.rev' flake.lock)" != "$ghostty" ]; then
+        echo "bump-devenv: flake.lock doesn't have Ghostty $ghostty after the update" >&2
+        exit 1
+      fi
+    fi
+
+    cargo=$old_cargo
+    if [ "$rev" != "$old_rev" ]; then
+      # Nix reuses a vendor directory it already has for a known hash, even a
+      # stale one (see NIX-HASH-RECIPES.md), so ask with an empty hash.
+      sed -i 's|^  cargoHash = ".*";|  cargoHash = "";|' "$pkg"
+      deps='.#nixosConfigurations.poita.pkgs.devenv.cargoDeps'
+      if out=$(nix build "$deps" --no-link 2>&1); then
+        echo "bump-devenv: the vendor build succeeded with an empty cargoHash, so there is no hash to read" >&2
+        exit 1
+      fi
+      cargo=$(sed -n 's/^ *got: *\(sha256-[A-Za-z0-9+\/=]*\).*/\1/p' <<<"$out" | head -n 1)
+      if [ -z "$cargo" ]; then
+        sed -i "s|^  cargoHash = \"\";|  cargoHash = \"$old_cargo\";|" "$pkg"
+        printf '%s\n' "$out" | tail -n 30 >&2
+        echo "bump-devenv: the vendor build failed without reporting a hash; cargoHash is back at the old value" >&2
+        exit 1
+      fi
+      sed -i "s|^  cargoHash = \"\";|  cargoHash = \"$cargo\";|" "$pkg"
+      # With the real hash this also runs rustPlatform's Cargo.lock consistency check.
+      nix build "$deps" --no-link
+    fi
+
+    moved=()
+    show() {
+      if [ "$2" = "$3" ]; then
+        printf '%-12s %s\n' "$1" "$3"
+      else
+        printf '%-12s %s -> %s\n' "$1" "$2" "$3"
+        moved+=("$1")
+      fi
+    }
+    show version "$old_version" "$version"
+    show rev "$old_rev" "$rev"
+    show nix-version "$old_nix_version" "$nix_version"
+    show nix-rev "$old_nix_rev" "$nix_rev"
+    show ghostty "$old_ghostty" "$ghostty"
+    show cargoHash "$old_cargo" "$cargo"
+    if [ ${#moved[@]} -eq 0 ]; then
+      echo "status: current"
+      {{ record }} step "\`just bump-devenv\`: nothing moved, devenv is at \`${rev:0:7}\`" || true
+    else
+      echo "status: updated"
+      {{ record }} step "\`just bump-devenv\`: devenv \`${old_rev:0:7}\` to \`${rev:0:7}\`, moved: ${moved[*]}" || true
     fi
 
 # Print whether devenv's Nix fork still needs the libgit2 override: none, needed or removable
