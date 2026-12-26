@@ -98,65 +98,18 @@ touch README.md
 nix fmt
 ```
 
-### Optimizing VHD size
+### Reclaiming VHD space
 
-Be sure to know the name of your WSL distribution:
-
-```sh
-wsl --list -v
-```
-
-```text
-  NAME                      STATE           VERSION
-* NixOS                     Running         2
-  podman-machine-default    Stopped         2
-  docker-desktop            Stopped         2
-```
-
-It must not be sparsed already:
+The distribution's `ext4.vhdx` is a sparse file, so space freed in Linux goes back to Windows without compacting the disk. After deleting files or collecting garbage:
 
 ```sh
-wsl --manage NixOS --set-sparse false
+sudo fstrim -v /
 ```
 
-Learn the path of its VHDX file:
+Windows shows the freed space after a few minutes.
 
-```sh
-Get-ItemProperty -Path "HKCU:\Software\Microsoft\Windows\CurrentVersion\Lxss\*"
-```
-
-```text
-State               : 1
-Version             : 2
-BasePath            : C:\Users\tarci\AppData\Local\wsl\{7527fb51-83d7-4564-bc19-617c2e6b096a}
-Flags               : 15
-DefaultUid          : 0
-RunOOBE             : 0
-VhdFileName         : ext4.vhdx
-DistributionName    : NixOS
-Modern              : 1
-ShortcutPath        : C:\Users\tarci\AppData\Roaming\Microsoft\Windows\Start Menu\NixOS.lnk
-TerminalProfilePath : C:\Users\tarci\AppData\Local\Microsoft\Windows Terminal\Fragments\Microsoft.WSL\{96dc692a-1006-5fa5-bc6b-f63e8df2226b}.json
-Flavor              : nixos
-OsVersion           : 26.11
-PSPath              : Microsoft.PowerShell.Core\Registry::HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Lxss\{7527fb51-83d7-4564-bc19-617c2e6b096a}
-PSParentPath        : Microsoft.PowerShell.Core\Registry::HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Lxss
-PSChildName         : {7527fb51-83d7-4564-bc19-617c2e6b096a}
-PSDrive             : HKCU
-PSProvider          : Microsoft.PowerShell.Core\Registry
-```
-
-Optimize the disk:
-
-```sh
-optimize-vhd -Path  'C:\Users\tarci\AppData\Local\wsl\{7527fb51-83d7-4564-bc19-617c2e6b096a}\ext4.vhdx'  -Mode full
-```
-
-(Re)Enable sparse mode:
-
-```sh
-wsl --manage NixOS --set-sparse true --allow-unsafe
-```
+> [!WARNING]
+> Don't turn sparse mode off (`wsl --manage NixOS --set-sparse false`) to run `optimize-vhd` or `diskpart`: clearing the flag makes the file grow to its full logical size, which can fill `C:`.
 
 ## Related projects
 
