@@ -79,8 +79,6 @@
                 # rewrite SKILL.md YAML frontmatter into thematic breaks.
                 settings.global.excludes = [ "home-modules/claude/**" ];
                 programs = {
-                  # clang-format.enable = true;
-                  cmake-format.enable = true;
                   alejandra.enable = false;
                   nixfmt.enable = true;
                   deadnix = {

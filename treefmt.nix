@@ -1,7 +1,6 @@
 { ... }:
 {
   programs = {
-    cmake-format.enable = true;
     alejandra.enable = false;
     nixfmt.enable = true;
     deadnix = {
