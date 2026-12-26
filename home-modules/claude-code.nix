@@ -17,15 +17,12 @@ let
   repo = "${config.home.homeDirectory}/projects/system-flakes/home-modules/claude";
   link = path: { source = config.lib.file.mkOutOfStoreSymlink "${repo}/${path}"; };
 
-  # Only these skills are managed; gsd-* and synced/ in ~/.claude/skills are
-  # installed by their own tools and must stay untouched.
-  skills = [
-    "ci-local"
-    "gh-tracker"
-    "pr-stack"
-    "wsl-keep-awake"
-    "wsl-windows-rust"
-  ];
+  # Every directory under ./claude/skills is a managed skill (a flake only
+  # sees tracked files, so a new one needs `git add`). gsd-* and synced/ in
+  # ~/.claude/skills are installed by their own tools and must stay untouched.
+  skills = lib.attrNames (
+    lib.filterAttrs (_: type: type == "directory") (builtins.readDir ./claude/skills)
+  );
 
   # Paths under ~/.claude that are links into the working copy.
   linked = [ "CLAUDE.md" ] ++ map (s: "skills/${s}") skills;
