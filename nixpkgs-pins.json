@@ -1,8 +1,0 @@
-{
-  "rev": "1e69be93f90631933f1b6cb823bc985c152d2575",
-  "narHash": "sha256-HMxPvn+E8xe2pPmMSAfY5wTMsLiTMo8adcwFCTZ0T9A=",
-  "since": "2026-12-26",
-  "packages": {
-    "nixd": "nixd 2.9.4 does not compile with LLVM 23 in nixpkgs c6886d4; fixed by NixOS/nixpkgs#606829 (60982dc), not in nixpkgs-unstable yet"
-  }
-}
