@@ -28,16 +28,16 @@
 }:
 
 let
-  version = "2.4.0";
+  version = "2.5.0";
   devenvNixVersion = "2.36";
-  devenvNixRev = "fcefd04f43e655f3bb52a18ee15febb940c218ea";
+  devenvNixRev = "5c2e35ac82dcc8ca0b5bf70b7b53a881840efc23";
 
   devenvNixSrc = fetchFromGitHub {
     name = "devenv-nix-${devenvNixVersion}-source";
     owner = "cachix";
     repo = "nix";
     rev = devenvNixRev;
-    hash = "sha256-aZrDUihGjGSriT9CkLF6pOE+trZno/7cBBHZQMQmL7c=";
+    hash = "sha256-SeLAGbf9GkWqAEiXW0nEvtlhRIjqtQXuLZLfJk+n+zU=";
   };
 
   nix_components = (nixVersions.nixComponents_git.overrideSource devenvNixSrc).overrideScope (
@@ -56,11 +56,11 @@ rustPlatform.buildRustPackage {
   src = fetchFromGitHub {
     owner = "cachix";
     repo = "devenv";
-    rev = "2653c61e7f4e8075956c8f01af3bb7ccb76d61e7";
-    hash = "sha256-lgRN3MG42RfWIN8n/NxI+rARKRWqgic3OIu213CmaJA=";
+    rev = "ab309ab888fadaf674f89aab418740a11a2b6123";
+    hash = "sha256-RJXFDkp8G9X9NIsqso/xU2mO8gRvty4N4FDDK/fg1f8=";
   };
 
-  cargoHash = "sha256-SnyijIKVvkddvXIGBIFCoKfEpbUz256IJWpRHx1lLxk=";
+  cargoHash = "sha256-D7zVEqoEe5hKu8de9aHet6qhyOUS0X1AyYUjWFPNC3c=";
 
   # Link libghostty-vt dynamically: statically linking its Zig-built archive
   # fails with GCC 16 (`ld.bfd: .eh_frame_hdr refers to overlapping FDEs`).
