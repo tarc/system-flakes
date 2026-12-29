@@ -52,16 +52,16 @@ nix-collect-garbage --delete-old 2>&1 | tail -n 10
 
 <!-- BEGIN mdsh -->
 ```text
-deleting '/nix/store/rhgz9j8szbpknzzjd87nsjxbfrahq5zx-object-0.37.3'
-deleting '/nix/store/jqqy0mrih09f71l65akcdk4am0mjvrld-crate-accesskit_unix-0.22.1.tar.gz.drv'
-deleting '/nix/store/dlhcn8cfg3c4bcc0lnhr1442kk6vwh7c-crate-unarray-0.1.4.tar.gz.drv'
-deleting '/nix/store/bjybhpzih7q8311n3fsa6hz8w3fn3041-optparse-applicative-0.19.0.0.tar.gz.drv'
-deleting '/nix/store/p4prz2bb96l2dcp51nrmpqaa6lkfw6lc-entropy-Cabal-3.18.patch.drv'
-deleting '/nix/store/r0wx984qjpi929f42f2lb45vflfbbnrj-source.drv'
-deleting '/nix/store/46g3ikahiawzkxpd7mkkih65xi9arglf-xtrans-1.6.0.tar.xz.drv'
+deleting '/nix/store/cz50vbmp44alsbr1h76qnl7r27cxjxr1-source'
+deleting '/nix/store/ml4p49acmbyf0gdc34pqyss4xipxd4pp-source.drv'
+deleting '/nix/store/x3rchdxzbj0m6l43m662wf0212d4m91q-gnutar-1.35'
+deleting '/nix/store/qw9m5jj170v09y0vaq5lg584x9rmwaag-requests-toolbelt-1.0.0.tar.gz.drv'
+deleting '/nix/store/03zcxgv0wvfhll75sn6f6xg0lrk8vbnh-support-later-python.patch.drv'
+deleting '/nix/store/5n9j6dq0wbcgvg27jwdc03i07rmsvbak-hg-archive.drv'
+deleting '/nix/store/l8v1jilvybrizr53bzhys7n7z5zhw81r-expandvars-1.1.2.tar.gz.drv'
 deleting unused links...
-note: hard linking is currently saving 8.2 GiB
-11493 store paths deleted, 15.9 GiB freed
+note: hard linking is currently saving 9.7 GiB
+348 store paths deleted, 1.4 GiB freed
 ```
 <!-- END mdsh -->
 
@@ -71,16 +71,14 @@ sudo nix-collect-garbage --delete-old 2>&1 | tail -n 10
 
 <!-- BEGIN mdsh -->
 ```text
-deleting '/nix/store/az0rh58xjshpl1zr7jzngphz5gm0ns09-home-manager-path.drv'
-deleting '/nix/store/r9ibny3vx06isngrz86srqh7v7vyixhs-nixos-system-poita-27.05.20261224.c6886d4'
-deleting '/nix/store/a35c5waqf44jxzz2nlwyfrdd5708m67l-hm-putter.json.drv'
-deleting '/nix/store/l67jsqg9hjllrb5vcpfisddasfh952k1-home-manager-files.drv'
-deleting '/nix/store/l9j6cwsbkh43ybkq7kxygcmnpndmbcx6-hm_.configzsh.zshrc.drv'
-deleting '/nix/store/z4x7hgp96pqbrl6x0vyrb678lvfrp7dy-devenv-2.5.0.drv'
-deleting '/nix/store/2crw3f8h7kpg4vp3a65kly58whpb4rx1-nixos-system-poita-27.05.20261224.c6886d4.drv'
+removing old generations of profile /nix/var/nix/profiles/system
+removing old generations of profile /nix/var/nix/profiles/per-user/root/channels
+removing old generations of profile /nix/var/nix/profiles/per-user/root/channels
+finding garbage collector roots...
+deleting garbage...
 deleting unused links...
-note: hard linking is currently saving 8.2 GiB
-24 store paths deleted, 195.4 MiB freed
+note: hard linking is currently saving 9.7 GiB
+0 store paths deleted, 0.0 KiB freed
 ```
 <!-- END mdsh -->
 
