@@ -52,16 +52,16 @@ nix-collect-garbage --delete-old 2>&1 | tail -n 10
 
 <!-- BEGIN mdsh -->
 ```text
-deleting '/nix/store/cz50vbmp44alsbr1h76qnl7r27cxjxr1-source'
-deleting '/nix/store/ml4p49acmbyf0gdc34pqyss4xipxd4pp-source.drv'
-deleting '/nix/store/x3rchdxzbj0m6l43m662wf0212d4m91q-gnutar-1.35'
-deleting '/nix/store/qw9m5jj170v09y0vaq5lg584x9rmwaag-requests-toolbelt-1.0.0.tar.gz.drv'
-deleting '/nix/store/03zcxgv0wvfhll75sn6f6xg0lrk8vbnh-support-later-python.patch.drv'
-deleting '/nix/store/5n9j6dq0wbcgvg27jwdc03i07rmsvbak-hg-archive.drv'
-deleting '/nix/store/l8v1jilvybrizr53bzhys7n7z5zhw81r-expandvars-1.1.2.tar.gz.drv'
+deleting '/nix/store/c2q3c32db38c3fpyynv4y9mnybaj5nj0-unicode-script-0.5.8'
+deleting '/nix/store/nzcbvajq9xk6i01v61nd3cmsbdmsxmkj-claude.zst'
+deleting '/nix/store/d3p6hkbfvd9ylk3gd7lhp0pvdngz6vh4-wayland-cursor-0.31.14'
+deleting '/nix/store/papxwgajjqb60yf5k036j0bgjxp1zdsf-shuttle-0.8.1'
+deleting '/nix/store/h54373dikgh05admfydigahd1kn5dhpr-scoped-tls-1.0.1'
+deleting '/nix/store/rhgz9j8szbpknzzjd87nsjxbfrahq5zx-object-0.37.3'
+deleting '/nix/store/iz6v5n550n08fg2xsncdzcizkcjwfh3f-wyz-0.5.1'
 deleting unused links...
-note: hard linking is currently saving 9.7 GiB
-348 store paths deleted, 1.4 GiB freed
+note: hard linking is currently saving 9.9 GiB
+3894 store paths deleted, 10.5 GiB freed
 ```
 <!-- END mdsh -->
 
@@ -71,14 +71,16 @@ sudo nix-collect-garbage --delete-old 2>&1 | tail -n 10
 
 <!-- BEGIN mdsh -->
 ```text
-removing old generations of profile /nix/var/nix/profiles/system
-removing old generations of profile /nix/var/nix/profiles/per-user/root/channels
-removing old generations of profile /nix/var/nix/profiles/per-user/root/channels
-finding garbage collector roots...
-deleting garbage...
+deleting '/nix/store/n2v6p36r2qgir622r5vy6p9yk6g81qsm-lazy-options.json.drv'
+deleting '/nix/store/apxni5cffmynpyxlqx9rcnfdhvrf7mfm-source'
+deleting '/nix/store/y0siybr44n5139b8qjlh0bygz33xlmsw-git-credential-manager-3.1.0.drv'
+deleting '/nix/store/7mif9hgdllxrigj31n33611p52vzl536-source'
+deleting '/nix/store/zs9jssdnkmaac08n6mw5gn51ayf5175h-issue'
+deleting '/nix/store/q6jmszlqsvhpxnshp0qhhh6iyl43zx49-issue.drv'
+deleting '/nix/store/5cd618f46wg97397krw6bws4yv1cvgba-source'
 deleting unused links...
-note: hard linking is currently saving 9.7 GiB
-0 store paths deleted, 0.0 KiB freed
+note: hard linking is currently saving 9.3 GiB
+105 store paths deleted, 272.1 MiB freed
 ```
 <!-- END mdsh -->
 
