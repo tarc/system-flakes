@@ -52,16 +52,16 @@ nix-collect-garbage --delete-old 2>&1 | tail -n 10
 
 <!-- BEGIN mdsh -->
 ```text
-deleting '/nix/store/c2q3c32db38c3fpyynv4y9mnybaj5nj0-unicode-script-0.5.8'
-deleting '/nix/store/nzcbvajq9xk6i01v61nd3cmsbdmsxmkj-claude.zst'
-deleting '/nix/store/d3p6hkbfvd9ylk3gd7lhp0pvdngz6vh4-wayland-cursor-0.31.14'
-deleting '/nix/store/papxwgajjqb60yf5k036j0bgjxp1zdsf-shuttle-0.8.1'
-deleting '/nix/store/h54373dikgh05admfydigahd1kn5dhpr-scoped-tls-1.0.1'
-deleting '/nix/store/rhgz9j8szbpknzzjd87nsjxbfrahq5zx-object-0.37.3'
-deleting '/nix/store/iz6v5n550n08fg2xsncdzcizkcjwfh3f-wyz-0.5.1'
+deleting '/nix/store/c8w7vppsgci9279kvfq3x3qy0lkc6nv7-ripgrep-16.0.0'
+deleting '/nix/store/f1071lvm2q1rsx36za9xip6qdfk2rn32-source'
+deleting '/nix/store/mgkfjghq55id77wf2krvsabqd3hsic03-boot.json'
+deleting '/nix/store/qw9m5jj170v09y0vaq5lg584x9rmwaag-requests-toolbelt-1.0.0.tar.gz.drv'
+deleting '/nix/store/03zcxgv0wvfhll75sn6f6xg0lrk8vbnh-support-later-python.patch.drv'
+deleting '/nix/store/5n9j6dq0wbcgvg27jwdc03i07rmsvbak-hg-archive.drv'
+deleting '/nix/store/l8v1jilvybrizr53bzhys7n7z5zhw81r-expandvars-1.1.2.tar.gz.drv'
 deleting unused links...
-note: hard linking is currently saving 9.9 GiB
-3894 store paths deleted, 10.5 GiB freed
+note: hard linking is currently saving 8.6 GiB
+1505 store paths deleted, 5.4 GiB freed
 ```
 <!-- END mdsh -->
 
@@ -71,16 +71,16 @@ sudo nix-collect-garbage --delete-old 2>&1 | tail -n 10
 
 <!-- BEGIN mdsh -->
 ```text
-deleting '/nix/store/n2v6p36r2qgir622r5vy6p9yk6g81qsm-lazy-options.json.drv'
-deleting '/nix/store/apxni5cffmynpyxlqx9rcnfdhvrf7mfm-source'
-deleting '/nix/store/y0siybr44n5139b8qjlh0bygz33xlmsw-git-credential-manager-3.1.0.drv'
-deleting '/nix/store/7mif9hgdllxrigj31n33611p52vzl536-source'
-deleting '/nix/store/zs9jssdnkmaac08n6mw5gn51ayf5175h-issue'
-deleting '/nix/store/q6jmszlqsvhpxnshp0qhhh6iyl43zx49-issue.drv'
-deleting '/nix/store/5cd618f46wg97397krw6bws4yv1cvgba-source'
+deleting '/nix/store/bc8vbndni07nvky8941f1cmlqmfszi83-system-units'
+deleting '/nix/store/bw6qs39wj4rsl5izfw6jm1f11598xysh-unit-nix-daemon.service'
+deleting '/nix/store/cl2c3v11mhgy7rsh8fmlfsrqvrfrh5y1-X-Restart-Triggers-nix-daemon'
+deleting '/nix/store/anza1la53k87bid70x99z30vclm1xzj7-unit-nix-daemon.service.drv'
+deleting '/nix/store/6smgjq9j5jpshpka7zdwbpiz82d2wbah-X-Restart-Triggers-nix-daemon.drv'
+deleting '/nix/store/8pgvv5fcxcmyb307llmvcd4ja4lb91kp-nix.conf'
+deleting '/nix/store/1x1w08hy5x4wl11lvgq88p69dwc5hnlq-nix.conf.drv'
 deleting unused links...
-note: hard linking is currently saving 9.3 GiB
-105 store paths deleted, 272.1 MiB freed
+note: hard linking is currently saving 8.6 GiB
+13 store paths deleted, 93.1 KiB freed
 ```
 <!-- END mdsh -->
 
