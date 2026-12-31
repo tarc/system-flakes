@@ -53,8 +53,11 @@
       # 20 CPUs) let local builds of devenv's nix run hundreds of compilers
       # at ~0.8 GB each, which exhausted this 15 GB machine on 2026-11-28.
       # At most max-jobs * cores (16) compiler processes now run at once.
-      max-jobs = 4;
-      cores = 4;
+      # Few jobs with more cores each, because big Rust crates need gigabytes
+      # per rustc: with 4 jobs, two factorseal builds next to nix's own ran
+      # out of memory on 2026-12-30.
+      max-jobs = 2;
+      cores = 8;
     };
 
     optimise = {
